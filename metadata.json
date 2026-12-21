@@ -1,0 +1,6 @@
+{
+  "name": "ভাষা শিক্ষা",
+  "description": "বাংলা ইন্টারফেসে আরবি ও ইংরেজি পড়া, কথোপকথন, AI চ্যাট টিউটর এবং শব্দভাণ্ডার ও কুইজ শেখার অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
