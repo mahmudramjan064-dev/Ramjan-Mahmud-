@@ -33,12 +33,17 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.GraphicEq
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.SlowMotionVideo
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -64,7 +69,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -78,10 +82,13 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.data.ArabicCurriculum
 import com.example.data.DAILY_XP_GOAL
 import com.example.data.Difficulty
+import com.example.data.EnglishCurriculum
 import com.example.data.ReadingLesson
 import com.example.data.ReadingSentence
+import com.example.data.ReadingSubTab
 import com.example.data.StudyLanguage
 import com.example.ui.components.BengaliText
 import com.example.ui.components.StatusBadge
@@ -111,22 +118,49 @@ fun ReadingScreen(
     onSpeak: (text: String, itemId: String, slow: Boolean) -> Unit,
     onStopSpeaking: () -> Unit,
     onCompleteLesson: (ReadingLesson) -> Unit,
+    onDiscussTopic: (topicTitleBn: String, openingPrompt: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
-    val filteredLessons = if (difficultyFilter == null) lessons
-    else lessons.filter { it.difficulty == difficultyFilter }
+    var activeSubTab by remember(language) { mutableStateOf(ReadingSubTab.PASSAGES) }
+    var selectedTierCode by remember(language) { mutableStateOf<String?>(null) }
+
+    val filteredLessons = remember(lessons, difficultyFilter, selectedTierCode) {
+        lessons.filter { lesson ->
+            val matchTier = selectedTierCode == null || lesson.tierCode == selectedTierCode
+            val matchDiff = difficultyFilter == null || lesson.difficulty == difficultyFilter
+            matchTier && matchDiff
+        }
+    }
+
+    val tierOptions = remember(language) {
+        if (language == StudyLanguage.ARABIC) {
+            listOf(
+                null to "সব স্তর",
+                "qasas" to "স্তর ১: কাসাসুন নাবিয়্যিন",
+                "rawzatul" to "স্তর ২: রওজাতুল আদব",
+                "modern" to "স্তর ৩: আধুনিক গল্প ও সংবাদ"
+            )
+        } else {
+            listOf(
+                null to "সব বিষয়",
+                "daily" to "দৈনন্দিন কথোপকথন",
+                "business" to "অফিস ও ব্যবসা",
+                "travel" to "ভ্রমণ ও আন্তর্জাতিক"
+            )
+        }
+    }
 
     val arabicFontSize = (26 + fontScaleStep * 3).coerceIn(20, 38).sp
     val arabicLineHeight = ((26 + fontScaleStep * 3).coerceIn(20, 38) * 1.85f).sp
-    val englishFontSize = (19 + fontScaleStep * 2).coerceIn(15, 27).sp
-    val englishLineHeight = ((19 + fontScaleStep * 2).coerceIn(15, 27) * 1.55f).sp
+    val englishFontSize = (18 + fontScaleStep * 2).coerceIn(15, 26).sp
+    val englishLineHeight = ((18 + fontScaleStep * 2).coerceIn(15, 26) * 1.55f).sp
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Editorial Hero Card
+        // Hero Banner tailored for Intermediate-Foundation learners
         item {
             HeroStudyCard(
                 studentName = studentName,
@@ -137,96 +171,218 @@ fun ReadingScreen(
             )
         }
 
-        // Section heading + Beginner/Intermediate Filter Chips
+        // Targeted 2-Module Switcher
         item {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BengaliText(
-                    text = "${language.bengaliLabel} পড়ার পাঠ (সহজ → মধ্যম)",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                BengaliText(
-                    text = "যেকোনো শব্দে ট্যাপ করে একক উচ্চারণ শুনুন, অথবা প্রতিটি বাক্যে স্বাভাবিক/ধীর গতি বাছুন।",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    FilterChip(
-                        selected = difficultyFilter == null,
-                        onClick = { onSelectDifficulty(null) },
-                        label = {
-                            BengaliText(
-                                text = "সব পাঠ (${lessons.size})",
-                                fontSize = 12.sp,
-                                lineHeight = 18.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                val tab1Label = if (language == StudyLanguage.ARABIC) {
+                    "হরকত ছাড়া এবারত"
+                } else {
+                    "স্পোকেন স্ট্রাকচার"
+                }
+                val tab2Label = if (language == StudyLanguage.ARABIC) {
+                    "বাক্য গঠন (সেতু)"
+                } else {
+                    "বলুন ও যাচাই (ড্রিল)"
+                }
+
+                listOf(
+                    ReadingSubTab.PASSAGES to (tab1Label to Icons.Rounded.MenuBook),
+                    ReadingSubTab.BRIDGE_OR_DRILL to (
+                        tab2Label to if (language == StudyLanguage.ARABIC) Icons.Rounded.RecordVoiceOver else Icons.Rounded.Mic
+                    )
+                ).forEach { (tab, meta) ->
+                    val (label, icon) = meta
+                    val selected = activeSubTab == tab
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.surfaceContainerLowest,
+                        border = BorderStroke(
+                            1.dp,
+                            if (selected) MaterialTheme.colorScheme.primary
+                            else MaterialTheme.colorScheme.outlineVariant
                         ),
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("filter_all")
-                    )
-                    listOf(Difficulty.BEGINNER, Difficulty.INTERMEDIATE).forEach { diff ->
-                        FilterChip(
-                            selected = difficultyFilter == diff,
-                            onClick = { onSelectDifficulty(diff) },
-                            label = {
-                                BengaliText(
-                                    text = diff.labelBn,
-                                    fontSize = 12.sp,
-                                    lineHeight = 18.sp,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
-                            ),
+                            .weight(1f)
+                            .heightIn(min = 50.dp)
+                            .clip(RoundedCornerShape(14.dp))
+                            .clickable { activeSubTab = tab }
+                            .testTag("reading_subtab_${tab.name.lowercase()}")
+                    ) {
+                        Row(
                             modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("filter_${diff.name.lowercase()}")
-                        )
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Icon(
+                                imageVector = icon,
+                                contentDescription = null,
+                                tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            BengaliText(
+                                text = label,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
                 }
             }
         }
 
-        // Complete inline lesson cards with A+/A-, Meaning toggle, clickable words & Normal/Slow playback
-        items(filteredLessons, key = { it.id }) { lesson ->
-            StructuredReadingLessonCard(
-                lesson = lesson,
-                isCompleted = lesson.id in completedIds,
-                savedTexts = savedTexts,
-                hideMeaning = lesson.id in hiddenMeaningLessonIds,
-                fontScaleStep = fontScaleStep,
-                arabicFontSize = arabicFontSize,
-                arabicLineHeight = arabicLineHeight,
-                englishFontSize = englishFontSize,
-                englishLineHeight = englishLineHeight,
-                speakingId = speakingId,
-                onIncreaseFontSize = onIncreaseFontSize,
-                onDecreaseFontSize = onDecreaseFontSize,
-                onToggleMeaning = { onToggleLessonMeaning(lesson.id) },
-                onToggleSaveItem = onToggleSaveItem,
-                onSpeak = onSpeak,
-                onStopSpeaking = onStopSpeaking,
-                onCompleteLesson = { onCompleteLesson(lesson) }
-            )
+        if (activeSubTab == ReadingSubTab.PASSAGES) {
+            // Section heading + 3 classical-to-modern Arabic tiers / 3 English real-life domains
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BengaliText(
+                        text = if (language == StudyLanguage.ARABIC) {
+                            "৩-স্তরের হরকত ছাড়া এবারত ও নাহু-সরফ লাইব্রেরি"
+                        } else {
+                            "স্পোকেন ইংলিশ — দৈনন্দিন, অফিস ও ভ্রমণ"
+                        },
+                        fontSize = 16.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    BengaliText(
+                        text = if (language == StudyLanguage.ARABIC) {
+                            "সব এবারত শুরুতে হরকত ছাড়া দেখানো হয়। \"হরকত ও নাহু ব্যাখ্যা দেখুন\" চেপে এরাব/তারকীব ও সরফ (সিগাহ-বাব) দেখুন এবং পুরুষ কণ্ঠে (ar-SA) শুনুন।"
+                        } else {
+                            "প্রতিটি পাঠে বাস্তব কথোপকথন স্ট্রাকচার, বাংলা প্রম্পট থেকে মাইক স্পিকিং ড্রিল এবং AI পার্টনার রোল-প্লে রয়েছে।"
+                        },
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        tierOptions.forEach { (code, label) ->
+                            val count = if (code == null) lessons.size else lessons.count { it.tierCode == code }
+                            val isSelected = selectedTierCode == code
+                            FilterChip(
+                                selected = isSelected,
+                                onClick = {
+                                    selectedTierCode = code
+                                    onSelectDifficulty(null)
+                                },
+                                label = {
+                                    BengaliText(
+                                        text = "$label ($count)",
+                                        fontSize = 12.sp,
+                                        lineHeight = 18.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                },
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                ),
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .testTag("filter_tier_${code ?: "all"}")
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                }
+            }
+
+            items(filteredLessons, key = { it.id }) { lesson ->
+                StructuredReadingLessonCard(
+                    lesson = lesson,
+                    isCompleted = lesson.id in completedIds,
+                    savedTexts = savedTexts,
+                    hideMeaning = lesson.id in hiddenMeaningLessonIds,
+                    fontScaleStep = fontScaleStep,
+                    arabicFontSize = arabicFontSize,
+                    arabicLineHeight = arabicLineHeight,
+                    englishFontSize = englishFontSize,
+                    englishLineHeight = englishLineHeight,
+                    speakingId = speakingId,
+                    onIncreaseFontSize = onIncreaseFontSize,
+                    onDecreaseFontSize = onDecreaseFontSize,
+                    onToggleMeaning = { onToggleLessonMeaning(lesson.id) },
+                    onToggleSaveItem = onToggleSaveItem,
+                    onSpeak = onSpeak,
+                    onStopSpeaking = onStopSpeaking,
+                    onCompleteLesson = { onCompleteLesson(lesson) },
+                    onDiscussTopic = onDiscussTopic
+                )
+            }
+        } else if (language == StudyLanguage.ARABIC) {
+            // Arabic Vocabulary-to-Speaking Bridge
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BengaliText(
+                        text = "শব্দভাণ্ডার থেকে বাক্য গঠন (Vocabulary-to-Speaking)",
+                        fontSize = 16.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    BengaliText(
+                        text = "জানা একক শব্দগুলোকে ফে'ল, হরফে জার (مِنْ، إِلَى، فِي) এবং কানেক্টর (لِأَنَّ، لٰكِنْ، عِنْدَمَا، أُرِيدُ أَنْ) দিয়ে পূর্ণ বাক্যে জুড়ে বলার কৌশল শিখুন।",
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(ArabicCurriculum.vocabBridgeItems, key = { it.id }) { bridgeItem ->
+                VocabBridgeCard(
+                    item = bridgeItem,
+                    savedTexts = savedTexts,
+                    arabicFontSize = arabicFontSize,
+                    arabicLineHeight = arabicLineHeight,
+                    speakingId = speakingId,
+                    onToggleSaveItem = onToggleSaveItem,
+                    onSpeak = onSpeak,
+                    onStopSpeaking = onStopSpeaking
+                )
+            }
+        } else {
+            // English Interactive Passive-to-Active Speaking Drills
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    BengaliText(
+                        text = "প্যাসিভ থেকে অ্যাক্টিভ স্পোকেন ড্রিল",
+                        fontSize = 16.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    BengaliText(
+                        text = "বাংলা পরিস্থিতিটি পড়ুন → মাইকে ট্যাপ করে ইংরেজিতে বলার চেষ্টা করুন → সাথে সাথে নেটিভ ফ্রেজ ও বাংলা ফিডব্যাক দেখে নিন।",
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            items(EnglishCurriculum.speakingDrills, key = { it.id }) { drill ->
+                EnglishSpeakingDrillCard(
+                    drill = drill,
+                    savedTexts = savedTexts,
+                    speakingId = speakingId,
+                    onToggleSaveItem = onToggleSaveItem,
+                    onSpeak = onSpeak,
+                    onStopSpeaking = onStopSpeaking
+                )
+            }
         }
 
         item { Spacer(modifier = Modifier.height(12.dp)) }
@@ -251,7 +407,7 @@ private fun HeroStudyCard(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 142.dp)
+                .heightIn(min = 148.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.img_hero_study_1797780617771),
@@ -266,8 +422,8 @@ private fun HeroStudyCard(
                         Brush.horizontalGradient(
                             colors = listOf(
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.94f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.78f),
-                                MaterialTheme.colorScheme.primary.copy(alpha = 0.28f)
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.80f),
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.30f)
                             )
                         )
                     )
@@ -279,8 +435,12 @@ private fun HeroStudyCard(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 StatusBadge(
-                    text = "${language.bengaliLabel} • ${language.ttsLocaleTag} ভয়েস",
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.95f),
+                    text = if (language == StudyLanguage.ARABIC) {
+                        "ইন্টারমিডিয়েট • হরকত ছাড়া এবারত ও নাহু-সরফ"
+                    } else {
+                        "ইন্টারমিডিয়েট • রিডিং থেকে ফ্লুয়েন্ট স্পোকেন"
+                    },
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.96f),
                     contentColor = MaterialTheme.colorScheme.onSecondaryContainer
                 )
                 BengaliText(
@@ -328,10 +488,11 @@ private fun StructuredReadingLessonCard(
     onToggleSaveItem: (targetText: String, pronunciationBn: String, meaningBn: String, isSentence: Boolean) -> Unit,
     onSpeak: (text: String, itemId: String, slow: Boolean) -> Unit,
     onStopSpeaking: () -> Unit,
-    onCompleteLesson: () -> Unit
+    onCompleteLesson: () -> Unit,
+    onDiscussTopic: (topicTitleBn: String, openingPrompt: String) -> Unit
 ) {
-    // Track individual sentence meaning peek state when lesson-level meaning is hidden
     val revealedSentenceIndices = remember(lesson.id, hideMeaning) { mutableStateMapOf<Int, Boolean>() }
+    val revealedTarkibIndices = remember(lesson.id) { mutableStateMapOf<Int, Boolean>() }
 
     Surface(
         shape = RoundedCornerShape(22.dp),
@@ -352,25 +513,34 @@ private fun StructuredReadingLessonCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Lesson Header (Badges + Title)
+            // 1. Lesson Header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    StatusBadge(
-                        text = lesson.difficulty.labelBn,
-                        containerColor = if (lesson.difficulty == Difficulty.BEGINNER)
-                            MaterialTheme.colorScheme.primaryContainer
-                        else MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = if (lesson.difficulty == Difficulty.BEGINNER)
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        else MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                    if (lesson.tierTagBn.isNotBlank()) {
+                        StatusBadge(
+                            text = lesson.tierTagBn,
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    } else {
+                        StatusBadge(
+                            text = lesson.difficulty.labelBn,
+                            containerColor = if (lesson.difficulty == Difficulty.ADVANCED)
+                                MaterialTheme.colorScheme.secondaryContainer
+                            else MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = if (lesson.difficulty == Difficulty.ADVANCED)
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            else MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
                     StatusBadge(
                         text = "+${lesson.xpReward} XP",
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -406,6 +576,36 @@ private fun StructuredReadingLessonCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            if (lesson.focusSummaryBn.isNotBlank()) {
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.Top
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AutoAwesome,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .size(16.dp)
+                        )
+                        BengaliText(
+                            text = lesson.focusSummaryBn,
+                            fontSize = 12.5.sp,
+                            lineHeight = 19.sp,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
+                    }
+                }
+            }
+
             // 2. Lesson Card Controls: A- / A+ font size adjusters + Hide/Show Bengali Meaning toggle
             Surface(
                 shape = RoundedCornerShape(14.dp),
@@ -420,7 +620,6 @@ private fun StructuredReadingLessonCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    // Font size adjusters (A- / A+)
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -491,7 +690,6 @@ private fun StructuredReadingLessonCard(
 
                     Spacer(modifier = Modifier.weight(1f))
 
-                    // Self-test Hide/Show Bengali Meaning toggle
                     FilterChip(
                         selected = !hideMeaning,
                         onClick = onToggleMeaning,
@@ -522,7 +720,7 @@ private fun StructuredReadingLessonCard(
                 }
             }
 
-            // 3. Sentence blocks with clickable individual words + Normal & Slow playback
+            // 3. Sentence blocks (Arabic: UNVOWELLED by default + per-sentence Harakat & Nahw reveal!)
             lesson.sentences.forEachIndexed { idx, sentence ->
                 if (idx > 0) {
                     HorizontalDivider(
@@ -531,6 +729,7 @@ private fun StructuredReadingLessonCard(
                     )
                 }
                 val isMeaningVisible = !hideMeaning || (revealedSentenceIndices[idx] == true)
+                val isTarkibRevealed = revealedTarkibIndices[idx] == true
                 SentencePracticeBlock(
                     lessonId = lesson.id,
                     sentenceIndex = idx,
@@ -542,7 +741,11 @@ private fun StructuredReadingLessonCard(
                     englishFontSize = englishFontSize,
                     englishLineHeight = englishLineHeight,
                     isMeaningVisible = isMeaningVisible,
+                    isTarkibRevealed = isTarkibRevealed,
                     speakingId = speakingId,
+                    onToggleTarkib = {
+                        revealedTarkibIndices[idx] = !isTarkibRevealed
+                    },
                     onRevealSingleMeaning = { revealedSentenceIndices[idx] = true },
                     onToggleSaveItem = onToggleSaveItem,
                     onSpeak = onSpeak,
@@ -550,7 +753,63 @@ private fun StructuredReadingLessonCard(
                 )
             }
 
-            // 4. Complete Lesson XP Button
+            // Embedded Reading-to-Speaking Mic Drill for every English lesson
+            if (lesson.language == StudyLanguage.ENGLISH && lesson.lessonDrills.isNotEmpty()) {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                )
+                BengaliText(
+                    text = "রিডিং-টু-স্পিকিং মাইক ড্রিল (নিজে বলে যাচাই করুন)",
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                lesson.lessonDrills.forEach { drill ->
+                    EnglishSpeakingDrillCard(
+                        drill = drill,
+                        savedTexts = savedTexts,
+                        speakingId = speakingId,
+                        onToggleSaveItem = onToggleSaveItem,
+                        onSpeak = onSpeak,
+                        onStopSpeaking = onStopSpeaking
+                    )
+                }
+            }
+
+            // 4. Speaking Bridge Button: launch live voice/video AI conversation on this exact passage
+            if (lesson.discussPrompt.isNotBlank()) {
+                OutlinedButton(
+                    onClick = { onDiscussTopic(lesson.titleBn, lesson.discussPrompt) },
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.3.dp, MaterialTheme.colorScheme.secondary),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.42f)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 50.dp)
+                        .testTag("discuss_topic_${lesson.id}")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Videocam,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    BengaliText(
+                        text = "এই বিষয়ে কথা বলুন (Discuss this Topic)",
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            // 5. Complete Lesson XP Button
             Button(
                 onClick = onCompleteLesson,
                 enabled = !isCompleted,
@@ -596,13 +855,24 @@ private fun SentencePracticeBlock(
     englishFontSize: TextUnit,
     englishLineHeight: TextUnit,
     isMeaningVisible: Boolean,
+    isTarkibRevealed: Boolean,
     speakingId: String?,
+    onToggleTarkib: () -> Unit,
     onRevealSingleMeaning: () -> Unit,
     onToggleSaveItem: (targetText: String, pronunciationBn: String, meaningBn: String, isSentence: Boolean) -> Unit,
     onSpeak: (text: String, itemId: String, slow: Boolean) -> Unit,
     onStopSpeaking: () -> Unit
 ) {
-    val words = remember(sentence.targetText) {
+    val isArabicUnvowelledMode = language == StudyLanguage.ARABIC && sentence.unvowelledText.isNotBlank()
+    // For Arabic unvowelled training: show WITHOUT Harakat by default until user clicks "হরকত ও তারকীব দেখুন"
+    val displayedSentenceText = when {
+        isArabicUnvowelledMode && !isTarkibRevealed -> sentence.unvowelledText
+        else -> sentence.targetText
+    }
+    val words = remember(displayedSentenceText) {
+        displayedSentenceText.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    }
+    val vowelledWords = remember(sentence.targetText) {
         sentence.targetText.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
     }
     var selectedWordIndex by remember(lessonId, sentenceIndex) { mutableStateOf<Int?>(null) }
@@ -617,7 +887,8 @@ private fun SentencePracticeBlock(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         val isSentenceSaved = sentence.targetText.trim().lowercase() in savedTexts
-        // Sentence number, tap-word hint & Bookmark button
+
+        // Sentence index + Structure tag + Bookmark
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -637,12 +908,27 @@ private fun SentencePracticeBlock(
                     color = MaterialTheme.colorScheme.onPrimaryContainer
                 )
             }
-            BengaliText(
-                text = "শব্দে ট্যাপ করে আলাদাভাবে শুনুন বা সেভ করুন",
-                fontSize = 11.sp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f)
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                if (sentence.structureTagBn.isNotBlank()) {
+                    BengaliText(
+                        text = sentence.structureTagBn,
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                BengaliText(
+                    text = if (isArabicUnvowelledMode && !isTarkibRevealed) {
+                        "হরকত ছাড়া মূল এবারত (নিজে পড়ে যাচাই করুন)"
+                    } else {
+                        "শব্দে ট্যাপ করে আলাদাভাবে শুনুন বা সেভ করুন"
+                    },
+                    fontSize = 10.5.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
             IconButton(
                 onClick = {
                     onToggleSaveItem(
@@ -673,6 +959,7 @@ private fun SentencePracticeBlock(
                 verticalArrangement = Arrangement.spacedBy(if (language.isRtl) 10.dp else 6.dp)
             ) {
                 words.forEachIndexed { wIdx, word ->
+                    val audioWord = vowelledWords.getOrNull(wIdx) ?: word
                     val wordNormalId = "${lessonId}_s_${sentenceIndex}_w_${wIdx}_normal"
                     val wordSlowId = "${lessonId}_s_${sentenceIndex}_w_${wIdx}_slow"
                     val isThisWordPlaying = speakingId == wordNormalId || speakingId == wordSlowId
@@ -683,6 +970,7 @@ private fun SentencePracticeBlock(
                         color = when {
                             isThisWordPlaying -> MaterialTheme.colorScheme.primary
                             isSelected -> MaterialTheme.colorScheme.secondaryContainer
+                            isArabicUnvowelledMode && isTarkibRevealed -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
                             else -> MaterialTheme.colorScheme.surfaceContainerLow
                         },
                         border = BorderStroke(
@@ -690,6 +978,7 @@ private fun SentencePracticeBlock(
                             color = when {
                                 isThisWordPlaying -> MaterialTheme.colorScheme.primary
                                 isSelected -> MaterialTheme.colorScheme.secondary
+                                isArabicUnvowelledMode && isTarkibRevealed -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
                                 else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f)
                             }
                         ),
@@ -698,11 +987,8 @@ private fun SentencePracticeBlock(
                             .clip(RoundedCornerShape(10.dp))
                             .clickable {
                                 selectedWordIndex = wIdx
-                                if (isThisWordPlaying) {
-                                    onStopSpeaking()
-                                } else {
-                                    onSpeak(word, wordNormalId, false)
-                                }
+                                if (isThisWordPlaying) onStopSpeaking()
+                                else onSpeak(audioWord, wordNormalId, false)
                             }
                             .testTag("word_${lessonId}_${sentenceIndex}_$wIdx")
                     ) {
@@ -750,11 +1036,11 @@ private fun SentencePracticeBlock(
             exit = shrinkVertically() + fadeOut()
         ) {
             val wIdx = selectedWordIndex ?: return@AnimatedVisibility
-            val word = words.getOrNull(wIdx) ?: return@AnimatedVisibility
+            val audioWord = vowelledWords.getOrNull(wIdx) ?: words.getOrNull(wIdx) ?: return@AnimatedVisibility
             val wordNormalId = "${lessonId}_s_${sentenceIndex}_w_${wIdx}_normal"
             val wordSlowId = "${lessonId}_s_${sentenceIndex}_w_${wIdx}_slow"
+            val isWordSaved = audioWord.trim().lowercase() in savedTexts
 
-            val isWordSaved = word.trim().lowercase() in savedTexts
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
@@ -780,7 +1066,7 @@ private fun SentencePracticeBlock(
                         )
                         Box(modifier = Modifier.weight(1f)) {
                             TargetLanguageText(
-                                text = word,
+                                text = audioWord,
                                 language = language,
                                 arabicFontSize = 24.sp,
                                 arabicLineHeight = 42.sp,
@@ -792,12 +1078,7 @@ private fun SentencePracticeBlock(
                         }
                         IconButton(
                             onClick = {
-                                onToggleSaveItem(
-                                    word,
-                                    sentence.pronunciationBn,
-                                    sentence.meaningBn,
-                                    false
-                                )
+                                onToggleSaveItem(audioWord, sentence.pronunciationBn, sentence.meaningBn, false)
                             },
                             modifier = Modifier.testTag("bookmark_word_${lessonId}_${sentenceIndex}_$wIdx")
                         ) {
@@ -815,53 +1096,159 @@ private fun SentencePracticeBlock(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
-                            onClick = { onSpeak(word, wordNormalId, false) },
+                            onClick = { onSpeak(audioWord, wordNormalId, false) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
                         ) {
-                            BengaliText(
-                                text = "স্বাভাবিক গতি",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            BengaliText("স্বাভাবিক গতি", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         OutlinedButton(
-                            onClick = { onSpeak(word, wordSlowId, true) },
+                            onClick = { onSpeak(audioWord, wordSlowId, true) },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
                         ) {
-                            BengaliText(
-                                text = "ধীর গতি",
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
+                            BengaliText("ধীর গতি", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                     }
                 }
             }
         }
 
-        // Bengali pronunciation (উচ্চারণ)
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            BengaliText(
-                text = "উচ্চারণ: ${sentence.pronunciationBn}",
-                fontSize = 13.sp,
-                lineHeight = 20.sp,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-            )
+        // Per-sentence Reveal Harakat & Nahw/Structure Button (CORE Intermediate-Foundation feature!)
+        if (sentence.nahwExplanationBn.isNotBlank() || isArabicUnvowelledMode) {
+            OutlinedButton(
+                onClick = onToggleTarkib,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(
+                    1.2.dp,
+                    if (isTarkibRevealed) MaterialTheme.colorScheme.primary
+                    else MaterialTheme.colorScheme.secondary
+                ),
+                colors = ButtonDefaults.outlinedButtonColors(
+                    containerColor = if (isTarkibRevealed) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)
+                    else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.3f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("reveal_tarkib_${lessonId}_$sentenceIndex")
+            ) {
+                Icon(
+                    imageVector = if (isTarkibRevealed) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                    contentDescription = null,
+                    tint = if (isTarkibRevealed) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                BengaliText(
+                    text = if (language == StudyLanguage.ARABIC) {
+                        if (isTarkibRevealed) "হরকত ও নাহু ব্যাখ্যা লুকান" else "হরকত ও নাহু ব্যাখ্যা দেখুন (Reveal Harakat & Nahw)"
+                    } else {
+                        if (isTarkibRevealed) "স্ট্রাকচার ব্যাখ্যা লুকান" else "স্ট্রাকচার ও Tense ব্যাখ্যা দেখুন"
+                    },
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            AnimatedVisibility(
+                visible = isTarkibRevealed,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut()
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.46f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.45f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("tarkib_panel_${lessonId}_$sentenceIndex")
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.secondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            BengaliText(
+                                text = if (language == StudyLanguage.ARABIC) {
+                                    "নাহু-সরফ ও তারকীব বিশ্লেষণ (রফা / নসব / জার):"
+                                } else {
+                                    "স্পোকেন ফ্রেম ও Tense বিশ্লেষণ:"
+                                },
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                        }
+                        if (isArabicUnvowelledMode) {
+                            BengaliText(
+                                text = "উচ্চারণ: ${sentence.pronunciationBn}",
+                                fontSize = 12.5.sp,
+                                lineHeight = 19.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        BengaliText(
+                            text = sentence.nahwExplanationBn,
+                            fontSize = 13.sp,
+                            lineHeight = 20.sp,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        if (sentence.sarfNoteBn.isNotBlank()) {
+                            Surface(
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp)
+                            ) {
+                                BengaliText(
+                                    text = "সরফ (সিগাহ ও বাব): ${sentence.sarfNoteBn}",
+                                    fontSize = 12.5.sp,
+                                    lineHeight = 19.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // For English (or non-unvowelled), show pronunciation directly
+        if (!isArabicUnvowelledMode) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                BengaliText(
+                    text = "উচ্চারণ: ${sentence.pronunciationBn}",
+                    fontSize = 13.sp,
+                    lineHeight = 20.sp,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
         }
 
         // Bengali meaning (অর্থ) with self-test hide/reveal
@@ -907,7 +1294,7 @@ private fun SentencePracticeBlock(
             }
         }
 
-        // Two Audio Playback Buttons on every sentence: স্বাভাবিক গতি (Normal) & ধীর গতি (Slow)
+        // Audio Playback Buttons: always speaks the full vowelled Arabic / natural English!
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)

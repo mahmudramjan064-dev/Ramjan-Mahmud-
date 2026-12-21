@@ -305,14 +305,14 @@ class SpeechHelper(context: Context) {
     fun testVoice(language: StudyLanguage, isFemale: Boolean, profile: VoiceProfile) {
         val sampleText = when (language) {
             StudyLanguage.ARABIC -> if (isFemale) {
-                "السَّلَامُ عَلَيْكُمْ، أَنَا مَرْيَمُ، سَعِيدَةٌ بِالتَّحَدُّثِ مَعَكَ."
+                "أَهْلًا وَسَهْلًا، السَّلَامُ عَلَيْكُمْ."
             } else {
                 "السَّلَامُ عَلَيْكُمْ، أَنَا أَحْمَدُ، سَعِيدٌ بِالتَّحَدُّثِ مَعَكَ."
             }
             StudyLanguage.ENGLISH -> if (isFemale) {
-                "Hello! I am Maryam, happy to practice speaking English with you."
+                "Hi there! Ready to practice English together?"
             } else {
-                "Hello! I am Ahmad, happy to practice speaking English with you."
+                "Assalamu Alaikum! I am Ahmad, ready to practice English with you."
             }
         }
         val engine = prepareEngine(
@@ -489,11 +489,15 @@ class SpeechHelper(context: Context) {
     }
 }
 
+private val ARABIC_DIACRITICS_REGEX = Regex("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]")
+
+fun stripArabicHarakat(input: String): String =
+    input.replace(ARABIC_DIACRITICS_REGEX, "")
+
 fun normalizeForSpeechComparison(input: String): String {
-    val arabicDiacritics = Regex("[\\u0610-\\u061A\\u064B-\\u065F\\u0670\\u06D6-\\u06ED]")
     val punctuation = Regex("[.,!?;:'\"()\\[\\]{}،؟؛۔।—–-]")
     return input
-        .replace(arabicDiacritics, "")
+        .replace(ARABIC_DIACRITICS_REGEX, "")
         .replace(punctuation, " ")
         .lowercase(Locale.ROOT)
         .replace(Regex("\\s+"), " ")

@@ -34,7 +34,9 @@ data class UserProgress(
     val quizStats: QuizProgressStats = QuizProgressStats(),
     val darkModeEnabled: Boolean? = null,
     val aiPartnerGender: AiPartnerGender = AiPartnerGender.MALE,
+    val maleAttireStyle: MaleAttireStyle = MaleAttireStyle.SMART_CASUAL,
     val femaleAttireStyle: FemaleAttireStyle = FemaleAttireStyle.ISLAMIC,
+    val englishFemaleAttireStyle: EnglishFemaleAttireStyle = EnglishFemaleAttireStyle.MAXI_DRESS,
     val partnerActivity: PartnerActivity = PartnerActivity.STUDYING,
     val maleAvatarPath: String? = null,
     val femaleAvatarPath: String? = null,
@@ -63,7 +65,9 @@ class PreferencesRepository(private val context: Context) {
         val QUIZ_LAST_DATE = stringPreferencesKey("quiz_last_date")
         val DARK_MODE_ENABLED = booleanPreferencesKey("dark_mode_enabled")
         val AI_PARTNER_GENDER = stringPreferencesKey("ai_partner_gender")
+        val MALE_ATTIRE_STYLE = stringPreferencesKey("male_attire_style")
         val FEMALE_ATTIRE_STYLE = stringPreferencesKey("female_attire_style")
+        val ENGLISH_FEMALE_ATTIRE_STYLE = stringPreferencesKey("english_female_attire_style")
         val PARTNER_ACTIVITY = stringPreferencesKey("partner_activity")
         val MALE_AVATAR_PATH = stringPreferencesKey("male_avatar_path")
         val FEMALE_AVATAR_PATH = stringPreferencesKey("female_avatar_path")
@@ -157,8 +161,13 @@ class PreferencesRepository(private val context: Context) {
             darkModeEnabled = prefs[Keys.DARK_MODE_ENABLED],
             aiPartnerGender = AiPartnerGender.entries.firstOrNull { it.code == prefs[Keys.AI_PARTNER_GENDER] }
                 ?: AiPartnerGender.MALE,
+            maleAttireStyle = MaleAttireStyle.entries.firstOrNull { it.code == prefs[Keys.MALE_ATTIRE_STYLE] }
+                ?: MaleAttireStyle.SMART_CASUAL,
             femaleAttireStyle = FemaleAttireStyle.entries.firstOrNull { it.code == prefs[Keys.FEMALE_ATTIRE_STYLE] }
                 ?: FemaleAttireStyle.ISLAMIC,
+            englishFemaleAttireStyle = EnglishFemaleAttireStyle.entries.firstOrNull {
+                it.code == prefs[Keys.ENGLISH_FEMALE_ATTIRE_STYLE]
+            } ?: EnglishFemaleAttireStyle.MAXI_DRESS,
             partnerActivity = PartnerActivity.entries.firstOrNull { it.code == prefs[Keys.PARTNER_ACTIVITY] }
                 ?: PartnerActivity.STUDYING,
             maleAvatarPath = prefs[Keys.MALE_AVATAR_PATH]?.takeIf { it.isNotBlank() },
@@ -340,9 +349,21 @@ class PreferencesRepository(private val context: Context) {
         }
     }
 
+    suspend fun setMaleAttireStyle(style: MaleAttireStyle) {
+        context.learningDataStore.edit { prefs ->
+            prefs[Keys.MALE_ATTIRE_STYLE] = style.code
+        }
+    }
+
     suspend fun setFemaleAttireStyle(style: FemaleAttireStyle) {
         context.learningDataStore.edit { prefs ->
             prefs[Keys.FEMALE_ATTIRE_STYLE] = style.code
+        }
+    }
+
+    suspend fun setEnglishFemaleAttireStyle(style: EnglishFemaleAttireStyle) {
+        context.learningDataStore.edit { prefs ->
+            prefs[Keys.ENGLISH_FEMALE_ATTIRE_STYLE] = style.code
         }
     }
 

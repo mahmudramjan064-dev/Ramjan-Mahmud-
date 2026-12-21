@@ -89,10 +89,13 @@ import com.example.data.AiChatMode
 import com.example.data.AiPartnerGender
 import com.example.data.ChatMessage
 import com.example.data.ChatRole
+import com.example.data.EnglishFemaleAttireStyle
 import com.example.data.FemaleAttireStyle
 import com.example.data.LiveChatScenario
 import com.example.data.MIC_PERMISSION_DENIED_BN
+import com.example.data.MaleAttireStyle
 import com.example.data.PartnerActivity
+import com.example.data.PendingAiTopic
 import com.example.data.SPEECH_UNSUPPORTED_BN
 import com.example.data.SpeechHelper
 import com.example.data.StudyLanguage
@@ -115,7 +118,9 @@ fun AiTutorScreen(
     studentName: String,
     language: StudyLanguage,
     partnerGender: AiPartnerGender,
+    maleAttireStyle: MaleAttireStyle,
     femaleAttireStyle: FemaleAttireStyle,
+    englishFemaleAttireStyle: EnglishFemaleAttireStyle,
     partnerActivity: PartnerActivity,
     customAvatarPath: String?,
     activeTopic: String?,
@@ -130,13 +135,18 @@ fun AiTutorScreen(
     onSaveVoiceProfile: (isFemale: Boolean, profile: VoiceProfile) -> Unit,
     onResetVoiceSettings: () -> Unit,
     onSelectPartner: (AiPartnerGender) -> Unit,
+    onSelectMaleAttire: (MaleAttireStyle) -> Unit,
     onSelectFemaleAttire: (FemaleAttireStyle) -> Unit,
+    onSelectEnglishFemaleAttire: (EnglishFemaleAttireStyle) -> Unit,
     onSelectActivity: (PartnerActivity) -> Unit,
     onUploadPhoto: (Uri) -> Unit,
     onResetPhoto: () -> Unit,
     onStartActivityStarter: (PartnerActivity, callbacks: TutorStreamCallbacks) -> Unit,
     onStartScenario: (LiveChatScenario, callbacks: TutorStreamCallbacks) -> Unit,
     onStartCustomTopic: (String, callbacks: TutorStreamCallbacks) -> Unit,
+    onStartTopicDiscussion: (topicTitleBn: String, openingPrompt: String, callbacks: TutorStreamCallbacks) -> Unit = { title, _, cb -> onStartCustomTopic(title, cb) },
+    pendingAiTopic: PendingAiTopic? = null,
+    onConsumePendingAiTopic: () -> Unit = {},
     onSendMessage: (String, callbacks: TutorStreamCallbacks) -> Unit,
     onToggleSaveItem: (targetText: String, pronunciationBn: String, meaningBn: String, isSentence: Boolean) -> Unit,
     onRequestSuggestions: () -> Unit,
@@ -268,7 +278,11 @@ fun AiTutorScreen(
                     }
                     if (latestVoiceCall && !latestIsMuted) {
                         delay(420L)
-                        if (latestVoiceCall && !latestIsMuted) {
+                        val hasMicPermission = ContextCompat.checkSelfPermission(
+                            context,
+                            Manifest.permission.RECORD_AUDIO
+                        ) == PackageManager.PERMISSION_GRANTED
+                        if (latestVoiceCall && !latestIsMuted && hasMicPermission) {
                             startMicListening()
                         }
                     }
@@ -442,6 +456,18 @@ fun AiTutorScreen(
     val isBusy = uiState == AiTutorUiState.Loading
     val bannerError = (uiState as? AiTutorUiState.Error)?.message ?: micNotice
 
+    LaunchedEffect(pendingAiTopic) {
+        val topic = pendingAiTopic ?: return@LaunchedEffect
+        onConsumePendingAiTopic()
+        if (topic.autoStartLiveCall) {
+            callDurationSeconds = 0
+            isVoiceCallActive = true
+            isMuted = false
+            chatMode = AiChatMode.VIDEO_CALL
+        }
+        onStartTopicDiscussion(topic.topicTitleBn, topic.openingPrompt, streamCallbacks)
+    }
+
     // Voice Settings Dialog (accessible from Audio/Video Call screens)
     if (showVoiceSettingsDialog) {
         VoiceSettingsDialog(
@@ -463,7 +489,9 @@ fun AiTutorScreen(
         AiAudioCallView(
             language = language,
             partnerGender = partnerGender,
+            maleAttireStyle = maleAttireStyle,
             femaleAttireStyle = femaleAttireStyle,
+            englishFemaleAttireStyle = englishFemaleAttireStyle,
             customAvatarPath = customAvatarPath,
             callDurationSeconds = callDurationSeconds,
             isSpeaking = speakingId != null,
@@ -490,7 +518,9 @@ fun AiTutorScreen(
         AiVideoCallView(
             language = language,
             partnerGender = partnerGender,
+            maleAttireStyle = maleAttireStyle,
             femaleAttireStyle = femaleAttireStyle,
+            englishFemaleAttireStyle = englishFemaleAttireStyle,
             partnerActivity = partnerActivity,
             customAvatarPath = customAvatarPath,
             callDurationSeconds = callDurationSeconds,
@@ -501,7 +531,9 @@ fun AiTutorScreen(
             latestSubtitleMessage = messages.lastOrNull(),
             errorNotice = bannerError,
             onSelectPartner = onSelectPartner,
+            onSelectMaleAttire = onSelectMaleAttire,
             onSelectFemaleAttire = onSelectFemaleAttire,
+            onSelectEnglishFemaleAttire = onSelectEnglishFemaleAttire,
             onSelectActivity = onSelectActivity,
             onUploadPhoto = onUploadPhoto,
             onResetPhoto = onResetPhoto,
@@ -528,14 +560,18 @@ fun AiTutorScreen(
                 studentName = studentName,
                 language = language,
                 partnerGender = partnerGender,
+                maleAttireStyle = maleAttireStyle,
                 femaleAttireStyle = femaleAttireStyle,
+                englishFemaleAttireStyle = englishFemaleAttireStyle,
                 partnerActivity = partnerActivity,
                 customAvatarPath = customAvatarPath,
                 isSpeaking = speakingId != null,
                 micNotice = micNotice,
                 onDismissMicNotice = { micNotice = null },
                 onSelectPartner = onSelectPartner,
+                onSelectMaleAttire = onSelectMaleAttire,
                 onSelectFemaleAttire = onSelectFemaleAttire,
+                onSelectEnglishFemaleAttire = onSelectEnglishFemaleAttire,
                 onSelectActivity = onSelectActivity,
                 onUploadPhoto = onUploadPhoto,
                 onResetPhoto = onResetPhoto,
@@ -620,8 +656,8 @@ fun AiTutorScreen(
                     )
                     val livePhase = when {
                         isListeningMic -> "আপনার কথা শুনছি..."
-                        isBusy -> "${partnerGender.partnerNameBn} উত্তর তৈরি করছেন..."
-                        speakingId != null -> "${partnerGender.partnerNameBn} কথা বলছেন..."
+                        isBusy -> "${partnerGender.partnerDisplayNameBn(language)} উত্তর তৈরি করছেন..."
+                        speakingId != null -> "${partnerGender.partnerDisplayNameBn(language)} কথা বলছেন..."
                         isVoiceCallActive -> "লাইভ ভয়েস কল চালু"
                         else -> "${language.bengaliLabel} চ্যাট চালু"
                     }
@@ -751,8 +787,11 @@ fun AiTutorScreen(
 
         // Compact Interactive AI Video Call Partner Frame in Active Chat
         AiPartnerVideoCard(
+            language = language,
             partnerGender = partnerGender,
+            maleAttireStyle = maleAttireStyle,
             femaleAttireStyle = femaleAttireStyle,
+            englishFemaleAttireStyle = englishFemaleAttireStyle,
             partnerActivity = partnerActivity,
             customAvatarPath = customAvatarPath,
             isSpeaking = speakingId != null,
@@ -760,7 +799,9 @@ fun AiTutorScreen(
             isLiveCall = isVoiceCallActive,
             compactMode = true,
             onSelectPartner = onSelectPartner,
+            onSelectMaleAttire = onSelectMaleAttire,
             onSelectFemaleAttire = onSelectFemaleAttire,
+            onSelectEnglishFemaleAttire = onSelectEnglishFemaleAttire,
             onSelectActivity = onSelectActivity,
             onUploadPhoto = onUploadPhoto,
             onResetPhoto = onResetPhoto,

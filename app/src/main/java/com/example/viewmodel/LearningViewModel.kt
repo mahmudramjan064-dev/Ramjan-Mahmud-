@@ -13,9 +13,12 @@ import com.example.data.ArabicCurriculum
 import com.example.data.DEFAULT_STUDENT_NAME
 import com.example.data.Difficulty
 import com.example.data.EnglishCurriculum
+import com.example.data.EnglishFemaleAttireStyle
 import com.example.data.FemaleAttireStyle
 import com.example.data.MainTab
+import com.example.data.MaleAttireStyle
 import com.example.data.PartnerActivity
+import com.example.data.PendingAiTopic
 import com.example.data.PreferencesRepository
 import com.example.data.QuizQuestion
 import com.example.data.QuizQuestionType
@@ -102,8 +105,28 @@ class LearningViewModel(application: Application) : AndroidViewModel(application
     private val _xpToastMessage = MutableStateFlow<String?>(null)
     val xpToastMessage: StateFlow<String?> = _xpToastMessage.asStateFlow()
 
+    private val _pendingAiTopic = MutableStateFlow<PendingAiTopic?>(null)
+    val pendingAiTopic: StateFlow<PendingAiTopic?> = _pendingAiTopic.asStateFlow()
+
     fun selectTab(tab: MainTab) {
         _currentTab.value = tab
+    }
+
+    fun requestAiTopicDiscussion(
+        topicTitleBn: String,
+        openingPrompt: String,
+        autoStartLiveCall: Boolean = true
+    ) {
+        _pendingAiTopic.value = PendingAiTopic(
+            topicTitleBn = topicTitleBn,
+            openingPrompt = openingPrompt,
+            autoStartLiveCall = autoStartLiveCall
+        )
+        _currentTab.value = MainTab.AI_CHAT
+    }
+
+    fun clearPendingAiTopic() {
+        _pendingAiTopic.value = null
     }
 
     fun selectLanguage(language: StudyLanguage) {
@@ -136,9 +159,21 @@ class LearningViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun setMaleAttireStyle(style: MaleAttireStyle) {
+        viewModelScope.launch {
+            repository.setMaleAttireStyle(style)
+        }
+    }
+
     fun setFemaleAttireStyle(style: FemaleAttireStyle) {
         viewModelScope.launch {
             repository.setFemaleAttireStyle(style)
+        }
+    }
+
+    fun setEnglishFemaleAttireStyle(style: EnglishFemaleAttireStyle) {
+        viewModelScope.launch {
+            repository.setEnglishFemaleAttireStyle(style)
         }
     }
 

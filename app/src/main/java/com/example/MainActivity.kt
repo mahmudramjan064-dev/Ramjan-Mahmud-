@@ -108,6 +108,7 @@ fun BhashaShikkhaApp(
     val activeEnglishTopic by aiTutorViewModel.activeEnglishTopic.collectAsStateWithLifecycle()
     val suggestedReplies by aiTutorViewModel.suggestedReplies.collectAsStateWithLifecycle()
     val isLoadingSuggestions by aiTutorViewModel.isLoadingSuggestions.collectAsStateWithLifecycle()
+    val pendingAiTopic by learningViewModel.pendingAiTopic.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     var showSettingsDialog by remember { mutableStateOf(false) }
@@ -210,7 +211,9 @@ fun BhashaShikkhaApp(
                                     isLoadingSuggestions = isLoadingSuggestions,
                                     aiUiState = aiUiState,
                                     partnerGender = progress.aiPartnerGender,
+                                    maleAttireStyle = progress.maleAttireStyle,
                                     femaleAttireStyle = progress.femaleAttireStyle,
+                                    englishFemaleAttireStyle = progress.englishFemaleAttireStyle,
                                     partnerActivity = progress.partnerActivity,
                                     customAvatarPath = if (progress.aiPartnerGender == com.example.data.AiPartnerGender.MALE) {
                                         progress.maleAvatarPath
@@ -227,6 +230,7 @@ fun BhashaShikkhaApp(
                                     quizState = quizState,
                                     quizStats = progress.quizStats,
                                     speakingId = speakingId,
+                                    pendingAiTopic = pendingAiTopic,
                                     learningViewModel = learningViewModel,
                                     aiTutorViewModel = aiTutorViewModel,
                                     speechHelper = speechHelper
@@ -292,7 +296,9 @@ fun BhashaShikkhaApp(
                                 isLoadingSuggestions = isLoadingSuggestions,
                                 aiUiState = aiUiState,
                                 partnerGender = progress.aiPartnerGender,
+                                maleAttireStyle = progress.maleAttireStyle,
                                 femaleAttireStyle = progress.femaleAttireStyle,
+                                englishFemaleAttireStyle = progress.englishFemaleAttireStyle,
                                 partnerActivity = progress.partnerActivity,
                                 customAvatarPath = if (progress.aiPartnerGender == com.example.data.AiPartnerGender.MALE) {
                                     progress.maleAvatarPath
@@ -309,6 +315,7 @@ fun BhashaShikkhaApp(
                                 quizState = quizState,
                                 quizStats = progress.quizStats,
                                 speakingId = speakingId,
+                                pendingAiTopic = pendingAiTopic,
                                 learningViewModel = learningViewModel,
                                 aiTutorViewModel = aiTutorViewModel,
                                 speechHelper = speechHelper
@@ -376,7 +383,9 @@ private fun ActiveTabContent(
     isLoadingSuggestions: Boolean,
     aiUiState: com.example.viewmodel.AiTutorUiState,
     partnerGender: com.example.data.AiPartnerGender,
+    maleAttireStyle: com.example.data.MaleAttireStyle,
     femaleAttireStyle: com.example.data.FemaleAttireStyle,
+    englishFemaleAttireStyle: com.example.data.EnglishFemaleAttireStyle,
     partnerActivity: com.example.data.PartnerActivity,
     customAvatarPath: String?,
     voiceSettings: com.example.data.VoiceSettings,
@@ -389,6 +398,7 @@ private fun ActiveTabContent(
     quizState: com.example.viewmodel.QuizState,
     quizStats: com.example.data.QuizProgressStats,
     speakingId: String?,
+    pendingAiTopic: com.example.data.PendingAiTopic?,
     learningViewModel: LearningViewModel,
     aiTutorViewModel: AiTutorViewModel,
     speechHelper: SpeechHelper
@@ -420,9 +430,26 @@ private fun ActiveTabContent(
                         isSentence = isSentence
                     )
                 },
-                onSpeak = { text, id, slow -> speechHelper.speak(text, language, id, slow) },
+                onSpeak = { text, id, slow ->
+                    speechHelper.speak(
+                        text = text,
+                        language = language,
+                        itemId = id,
+                        slow = slow,
+                        isTeacherVoice = false,
+                        isFemaleVoice = false
+                    )
+                },
                 onStopSpeaking = speechHelper::stop,
-                onCompleteLesson = learningViewModel::completeReadingLesson
+                onCompleteLesson = learningViewModel::completeReadingLesson,
+                onDiscussTopic = { topicTitleBn, openingPrompt ->
+                    speechHelper.stop()
+                    learningViewModel.requestAiTopicDiscussion(
+                        topicTitleBn = topicTitleBn,
+                        openingPrompt = openingPrompt,
+                        autoStartLiveCall = true
+                    )
+                }
             )
 
             MainTab.SPEAKING -> SpeakingScreen(
@@ -441,14 +468,20 @@ private fun ActiveTabContent(
                 onOpenScenario = learningViewModel::openConversation,
                 onModeChange = learningViewModel::setConversationMode,
                 onMarkPracticed = learningViewModel::markSpeakingLinePracticed,
-                onCompleteDialogue = learningViewModel::markDialogueCompleted
+                onCompleteDialogue = learningViewModel::markDialogueCompleted,
+                onOpenAiChat = {
+                    speechHelper.stop()
+                    learningViewModel.selectTab(MainTab.AI_CHAT)
+                }
             )
 
             MainTab.AI_CHAT -> AiTutorScreen(
                 studentName = studentName,
                 language = language,
                 partnerGender = partnerGender,
+                maleAttireStyle = maleAttireStyle,
                 femaleAttireStyle = femaleAttireStyle,
+                englishFemaleAttireStyle = englishFemaleAttireStyle,
                 partnerActivity = partnerActivity,
                 customAvatarPath = customAvatarPath,
                 activeTopic = activeTopic,
@@ -463,12 +496,14 @@ private fun ActiveTabContent(
                 onSaveVoiceProfile = learningViewModel::updateVoiceProfile,
                 onResetVoiceSettings = learningViewModel::resetVoiceSettings,
                 onSelectPartner = learningViewModel::setAiPartnerGender,
+                onSelectMaleAttire = learningViewModel::setMaleAttireStyle,
                 onSelectFemaleAttire = learningViewModel::setFemaleAttireStyle,
+                onSelectEnglishFemaleAttire = learningViewModel::setEnglishFemaleAttireStyle,
                 onSelectActivity = learningViewModel::setPartnerActivity,
                 onUploadPhoto = { uri -> learningViewModel.saveCustomAvatar(partnerGender, uri) },
                 onResetPhoto = { learningViewModel.clearCustomAvatar(partnerGender) },
                 onStartActivityStarter = { activity, callbacks ->
-                    val personaHint = "তুমি আমার AI পার্টনার ${partnerGender.partnerNameBn} (${if (partnerGender.isFemaleVoice) "নারী, আরবিতে স্ত্রীবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো" else "পুরুষ, আরবিতে পুংবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো"})। "
+                    val personaHint = buildPartnerPersonaHint(partnerGender, language)
                     val opening = personaHint + if (language == StudyLanguage.ARABIC) activity.starterPromptAr else activity.starterPromptEn
                     aiTutorViewModel.startScenario(
                         topicTitleBn = activity.starterTopicBn,
@@ -479,7 +514,7 @@ private fun ActiveTabContent(
                     )
                 },
                 onStartScenario = { scenario, callbacks ->
-                    val personaHint = "তুমি আমার AI পার্টনার ${partnerGender.partnerNameBn} (${if (partnerGender.isFemaleVoice) "নারী, আরবিতে স্ত্রীবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো" else "পুরুষ, আরবিতে পুংবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো"})। "
+                    val personaHint = buildPartnerPersonaHint(partnerGender, language)
                     val opening = personaHint + if (language == StudyLanguage.ARABIC) scenario.openingPromptAr else scenario.openingPromptEn
                     aiTutorViewModel.startScenario(
                         topicTitleBn = scenario.titleBn,
@@ -490,7 +525,7 @@ private fun ActiveTabContent(
                     )
                 },
                 onStartCustomTopic = { topic, callbacks ->
-                    val personaHint = "তুমি আমার AI পার্টনার ${partnerGender.partnerNameBn} (${if (partnerGender.isFemaleVoice) "নারী, আরবিতে স্ত্রীবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো" else "পুরুষ, আরবিতে পুংবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো"})। "
+                    val personaHint = buildPartnerPersonaHint(partnerGender, language)
                     aiTutorViewModel.startScenario(
                         topicTitleBn = topic,
                         openingPrompt = "${personaHint}এই বিষয়টি নিয়ে আমার সাথে ${language.bengaliLabel} ভাষায় সহজ ও প্রাণবন্ত কথোপকথন শুরু করো।",
@@ -499,6 +534,18 @@ private fun ActiveTabContent(
                         callbacks = callbacks
                     )
                 },
+                onStartTopicDiscussion = { topicTitleBn, openingPrompt, callbacks ->
+                    val personaHint = buildPartnerPersonaHint(partnerGender, language)
+                    aiTutorViewModel.startScenario(
+                        topicTitleBn = topicTitleBn,
+                        openingPrompt = personaHint + openingPrompt,
+                        language = language,
+                        studentName = studentName,
+                        callbacks = callbacks
+                    )
+                },
+                pendingAiTopic = pendingAiTopic,
+                onConsumePendingAiTopic = learningViewModel::clearPendingAiTopic,
                 onSendMessage = { msg, callbacks ->
                     aiTutorViewModel.sendMessage(
                         rawMessage = msg,
@@ -547,3 +594,19 @@ private fun ActiveTabContent(
         }
     }
 }
+
+private fun buildPartnerPersonaHint(
+    partnerGender: com.example.data.AiPartnerGender,
+    language: StudyLanguage
+): String {
+    val name = partnerGender.partnerDisplayNameBn(language)
+    return when {
+        partnerGender.isFemaleVoice && language == StudyLanguage.ARABIC ->
+            "তুমি আমার AI পার্টনার $name (১৯ বছরের ভদ্র, মার্জিত ও আন্তরিক সৌদি তরুণী / سعودية)। আরবিতে সবসময় স্ত্রীবাচক ক্রিয়া ও বিশেষণ ব্যবহার করো এবং শুরুতে আন্তরিকভাবে 'أهلاً وسهلاً، السلام عليكم' বলো। "
+        partnerGender.isFemaleVoice && language == StudyLanguage.ENGLISH ->
+            "You are my AI conversation partner $name (a polite, warm, friendly 19-year-old American young woman). Speak natural everyday American English and MUST begin warmly with: \"Hi there! Ready to practice English together?\" "
+        else ->
+            "তুমি আমার AI পার্টনার $name (২২ বছরের স্মার্ট, ভদ্র, উৎসাহদায়ক ও বন্ধুভাবাপন্ন আধুনিক তরুণ, প্রথাগত আলেম নও; আরবিতে পুংবাচক ও আধুনিক কথ্যভাষা ব্যবহার করো)। শুরুতে আন্তরিকভাবে 'আসসালামু আলাইকুম' (السَّلَامُ عَلَيْكُمْ / Assalamu Alaikum) বলো। "
+    }
+}
+

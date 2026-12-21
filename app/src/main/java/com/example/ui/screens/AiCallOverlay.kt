@@ -94,7 +94,9 @@ import com.example.R
 import com.example.data.AiPartnerGender
 import com.example.data.ChatMessage
 import com.example.data.ChatRole
+import com.example.data.EnglishFemaleAttireStyle
 import com.example.data.FemaleAttireStyle
+import com.example.data.MaleAttireStyle
 import com.example.data.PartnerActivity
 import com.example.data.StudyLanguage
 import com.example.ui.components.BengaliText
@@ -145,7 +147,9 @@ private fun rememberCustomAvatarBitmap(customAvatarPath: String?): ImageBitmap? 
 internal fun AiAudioCallView(
     language: StudyLanguage,
     partnerGender: AiPartnerGender,
+    maleAttireStyle: MaleAttireStyle,
     femaleAttireStyle: FemaleAttireStyle,
+    englishFemaleAttireStyle: EnglishFemaleAttireStyle,
     customAvatarPath: String?,
     callDurationSeconds: Int,
     isSpeaking: Boolean,
@@ -163,10 +167,22 @@ internal fun AiAudioCallView(
 ) {
     val customBitmap = rememberCustomAvatarBitmap(customAvatarPath)
     val defaultPortraitRes = when (partnerGender) {
-        AiPartnerGender.MALE -> R.drawable.img_partner_male_scholar_1797816686557
-        AiPartnerGender.FEMALE -> when (femaleAttireStyle) {
-            FemaleAttireStyle.ISLAMIC -> R.drawable.img_partner_female_hijab_1797816685639
-            FemaleAttireStyle.TRADITIONAL -> R.drawable.img_partner_female_traditional_1797816686103
+        AiPartnerGender.MALE -> when (maleAttireStyle) {
+            MaleAttireStyle.SMART_CASUAL -> R.drawable.img_male_smart_casual_1797843682616
+            MaleAttireStyle.MODERN_PANJABI -> R.drawable.img_male_modern_panjabi_1797843683498
+            MaleAttireStyle.EXECUTIVE_FORMAL -> R.drawable.img_male_exec_formal_1797843685511
+        }
+        AiPartnerGender.FEMALE -> if (language == StudyLanguage.ARABIC) {
+            when (femaleAttireStyle) {
+                FemaleAttireStyle.ISLAMIC -> R.drawable.img_saudi_modern_abaya_1797843943516
+                FemaleAttireStyle.TRADITIONAL -> R.drawable.img_saudi_gulf_jalabiya_1797843945273
+            }
+        } else {
+            when (englishFemaleAttireStyle) {
+                EnglishFemaleAttireStyle.MAXI_DRESS -> R.drawable.img_us_modest_maxi_1797843944664
+                EnglishFemaleAttireStyle.BLAZER -> R.drawable.img_us_blazer_outfit_1797843945004
+                EnglishFemaleAttireStyle.CARDIGAN_SKIRT -> R.drawable.img_us_cardigan_skirt_1797843944525
+            }
         }
     }
 
@@ -201,10 +217,11 @@ internal fun AiAudioCallView(
         label = "audio_ring_color"
     )
 
+    val partnerDisplayName = partnerGender.partnerDisplayNameBn(language)
     val statusText = when {
         isMuted -> "মাইক্রোফোন মিউট করা আছে"
-        isBusy -> "${partnerGender.partnerNameBn} উত্তর তৈরি করছেন..."
-        isSpeaking -> "${partnerGender.partnerNameBn} কথা বলছেন..."
+        isBusy -> "$partnerDisplayName উত্তর তৈরি করছেন..."
+        isSpeaking -> "$partnerDisplayName কথা বলছেন..."
         isListening -> "আপনার কথা শুনছি..."
         else -> "কথা বলার জন্য প্রস্তুত"
     }
@@ -342,14 +359,14 @@ internal fun AiAudioCallView(
                         if (customBitmap != null) {
                             Image(
                                 bitmap = customBitmap,
-                                contentDescription = partnerGender.partnerNameBn,
+                                contentDescription = partnerDisplayName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
                             Image(
                                 painter = painterResource(id = defaultPortraitRes),
-                                contentDescription = partnerGender.partnerNameBn,
+                                contentDescription = partnerDisplayName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -358,7 +375,7 @@ internal fun AiAudioCallView(
                 }
 
                 BengaliText(
-                    text = partnerGender.partnerNameBn,
+                    text = partnerDisplayName,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
@@ -424,7 +441,7 @@ internal fun AiAudioCallView(
                 LiveSubtitlesCard(
                     message = latestSubtitleMessage,
                     language = language,
-                    partnerNameBn = partnerGender.partnerNameBn,
+                    partnerNameBn = partnerDisplayName,
                     isListening = isListening,
                     isMuted = isMuted,
                     onManualListen = onManualListen
@@ -451,7 +468,9 @@ internal fun AiAudioCallView(
 internal fun AiVideoCallView(
     language: StudyLanguage,
     partnerGender: AiPartnerGender,
+    maleAttireStyle: MaleAttireStyle,
     femaleAttireStyle: FemaleAttireStyle,
+    englishFemaleAttireStyle: EnglishFemaleAttireStyle,
     partnerActivity: PartnerActivity,
     customAvatarPath: String?,
     callDurationSeconds: Int,
@@ -462,7 +481,9 @@ internal fun AiVideoCallView(
     latestSubtitleMessage: ChatMessage?,
     errorNotice: String?,
     onSelectPartner: (AiPartnerGender) -> Unit,
+    onSelectMaleAttire: (MaleAttireStyle) -> Unit,
     onSelectFemaleAttire: (FemaleAttireStyle) -> Unit,
+    onSelectEnglishFemaleAttire: (EnglishFemaleAttireStyle) -> Unit,
     onSelectActivity: (PartnerActivity) -> Unit,
     onUploadPhoto: (Uri) -> Unit,
     onResetPhoto: () -> Unit,
@@ -483,12 +504,25 @@ internal fun AiVideoCallView(
     }
 
     val defaultPortraitRes = when (partnerGender) {
-        AiPartnerGender.MALE -> R.drawable.img_partner_male_scholar_1797816686557
-        AiPartnerGender.FEMALE -> when (femaleAttireStyle) {
-            FemaleAttireStyle.ISLAMIC -> R.drawable.img_partner_female_hijab_1797816685639
-            FemaleAttireStyle.TRADITIONAL -> R.drawable.img_partner_female_traditional_1797816686103
+        AiPartnerGender.MALE -> when (maleAttireStyle) {
+            MaleAttireStyle.SMART_CASUAL -> R.drawable.img_male_smart_casual_1797843682616
+            MaleAttireStyle.MODERN_PANJABI -> R.drawable.img_male_modern_panjabi_1797843683498
+            MaleAttireStyle.EXECUTIVE_FORMAL -> R.drawable.img_male_exec_formal_1797843685511
+        }
+        AiPartnerGender.FEMALE -> if (language == StudyLanguage.ARABIC) {
+            when (femaleAttireStyle) {
+                FemaleAttireStyle.ISLAMIC -> R.drawable.img_saudi_modern_abaya_1797843943516
+                FemaleAttireStyle.TRADITIONAL -> R.drawable.img_saudi_gulf_jalabiya_1797843945273
+            }
+        } else {
+            when (englishFemaleAttireStyle) {
+                EnglishFemaleAttireStyle.MAXI_DRESS -> R.drawable.img_us_modest_maxi_1797843944664
+                EnglishFemaleAttireStyle.BLAZER -> R.drawable.img_us_blazer_outfit_1797843945004
+                EnglishFemaleAttireStyle.CARDIGAN_SKIRT -> R.drawable.img_us_cardigan_skirt_1797843944525
+            }
         }
     }
+    val partnerDisplayName = partnerGender.partnerDisplayNameBn(language)
 
     val sceneBackdropRes = when (partnerActivity) {
         PartnerActivity.STUDYING -> R.drawable.img_scene_studying_1797816687129
@@ -792,7 +826,7 @@ internal fun AiVideoCallView(
                                             )
                                             Spacer(modifier = Modifier.width(5.dp))
                                             BengaliText(
-                                                text = gender.labelBn,
+                                                text = gender.partnerShortLabelBn(language),
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 color = Color.White,
@@ -813,7 +847,40 @@ internal fun AiVideoCallView(
                                 }
                             }
 
-                            if (partnerGender == AiPartnerGender.FEMALE) {
+                            if (partnerGender == AiPartnerGender.MALE) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    MaleAttireStyle.entries.forEach { style ->
+                                        val selected = style == maleAttireStyle
+                                        Surface(
+                                            shape = RoundedCornerShape(50.dp),
+                                            color = if (selected) MaterialTheme.colorScheme.secondary
+                                            else Color.White.copy(alpha = 0.14f),
+                                            modifier = Modifier
+                                                .minimumInteractiveComponentSize()
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .clickable { onSelectMaleAttire(style) }
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                            ) {
+                                                BengaliText(
+                                                    text = style.labelBn,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (selected) MaterialTheme.colorScheme.onSecondary else Color.White,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else if (language == StudyLanguage.ARABIC) {
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -838,7 +905,42 @@ internal fun AiVideoCallView(
                                                     text = style.labelBn,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold,
-                                                    color = if (selected) MaterialTheme.colorScheme.onSecondary else Color.White
+                                                    color = if (selected) MaterialTheme.colorScheme.onSecondary else Color.White,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    EnglishFemaleAttireStyle.entries.forEach { style ->
+                                        val selected = style == englishFemaleAttireStyle
+                                        Surface(
+                                            shape = RoundedCornerShape(50.dp),
+                                            color = if (selected) MaterialTheme.colorScheme.secondary
+                                            else Color.White.copy(alpha = 0.14f),
+                                            modifier = Modifier
+                                                .minimumInteractiveComponentSize()
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .clickable { onSelectEnglishFemaleAttire(style) }
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
+                                            ) {
+                                                BengaliText(
+                                                    text = style.labelBn,
+                                                    fontSize = 11.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = if (selected) MaterialTheme.colorScheme.onSecondary else Color.White,
+                                                    maxLines = 1
                                                 )
                                             }
                                         }
@@ -932,7 +1034,7 @@ internal fun AiVideoCallView(
                         if (customBitmap != null) {
                             Image(
                                 bitmap = customBitmap,
-                                contentDescription = partnerGender.partnerNameBn,
+                                contentDescription = partnerDisplayName,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -944,7 +1046,7 @@ internal fun AiVideoCallView(
                             ) { resId ->
                                 Image(
                                     painter = painterResource(id = resId),
-                                    contentDescription = partnerGender.partnerNameBn,
+                                    contentDescription = partnerDisplayName,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -994,11 +1096,11 @@ internal fun AiVideoCallView(
                         }
                         BengaliText(
                             text = when {
-                                isMuted -> "${partnerGender.partnerNameBn} • মিউট করা আছে"
-                                isBusy -> "${partnerGender.partnerNameBn} উত্তর তৈরি করছেন..."
-                                isSpeaking -> "${partnerGender.partnerNameBn} কথা বলছেন..."
+                                isMuted -> "$partnerDisplayName • মিউট করা আছে"
+                                isBusy -> "$partnerDisplayName উত্তর তৈরি করছেন..."
+                                isSpeaking -> "$partnerDisplayName কথা বলছেন..."
                                 isListening -> "আপনার কথা শুনছি..."
-                                else -> "${partnerGender.partnerNameBn} • ${partnerActivity.statusBn}"
+                                else -> "$partnerDisplayName • ${partnerActivity.statusBn}"
                             },
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -1034,7 +1136,7 @@ internal fun AiVideoCallView(
                 LiveSubtitlesCard(
                     message = latestSubtitleMessage,
                     language = language,
-                    partnerNameBn = partnerGender.partnerNameBn,
+                    partnerNameBn = partnerDisplayName,
                     isListening = isListening,
                     isMuted = isMuted,
                     onManualListen = onManualListen

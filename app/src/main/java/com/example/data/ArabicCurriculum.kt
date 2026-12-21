@@ -2,161 +2,324 @@ package com.example.data
 
 object ArabicCurriculum {
 
-    val readingLessons: List<ReadingLesson> = listOf(
+    val readingLessons: List<ReadingLesson> = arabicQasasLessons + arabicRawzatulLessons + arabicModernLessons + listOf(
         ReadingLesson(
-            id = "ar_read_1",
+            id = "ar_nahw_1",
             language = StudyLanguage.ARABIC,
-            titleBn = "পাঠ ১: সকালের অভিবাদন ও পরিচয়",
-            titleTarget = "تَحِيَّةُ الصَّبَاحِ وَالتَّعَارُفُ",
-            difficulty = Difficulty.BEGINNER,
-            xpReward = 15,
-            sentences = listOf(
-                ReadingSentence(
-                    targetText = "اَلسَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ.",
-                    pronunciationBn = "আস-সালামু আলাইকুম ওয়া রাহমাতুল্লাহি ওয়া বারাকাতুহু।",
-                    meaningBn = "আপনার ওপর শান্তি, আল্লাহর রহমত ও বরকত বর্ষিত হোক।"
-                ),
-                ReadingSentence(
-                    targetText = "صَبَاحُ الْخَيْرِ، كَيْفَ حَالُكَ الْيَوْمَ؟",
-                    pronunciationBn = "সাবাহুল খাইরি, কাইফা হালুকাল ইয়াওমা?",
-                    meaningBn = "সুপ্রভাত, আজ আপনি কেমন আছেন?"
-                ),
-                ReadingSentence(
-                    targetText = "أَنَا بِخَيْرٍ، اَلْحَمْدُ لِلّٰهِ. شُكْرًا جَزِيلًا.",
-                    pronunciationBn = "আনা বিখাইরিন, আলহামদুলিল্লাহি। শুকরান জাজিলান।",
-                    meaningBn = "আমি ভালো আছি, সমস্ত প্রশংসা আল্লাহর। অনেক ধন্যবাদ।"
-                ),
-                ReadingSentence(
-                    targetText = "اِسْمِي طَارِقٌ، أَنَا طَالِبٌ مِنْ بَنْغْلَادِيشَ.",
-                    pronunciationBn = "ইসমি তারিকুন, আনা তালিবুন মিন বাংলাদেশ।",
-                    meaningBn = "আমার নাম তারিক, আমি বাংলাদেশের একজন শিক্ষার্থী।"
-                )
-            )
-        ),
-        ReadingLesson(
-            id = "ar_read_2",
-            language = StudyLanguage.ARABIC,
-            titleBn = "পাঠ ২: আমার পরিবার ও ঘর",
-            titleTarget = "أُسْرَتِي وَبَيْتِي",
-            difficulty = Difficulty.BEGINNER,
-            xpReward = 15,
-            sentences = listOf(
-                ReadingSentence(
-                    targetText = "هٰذِهِ أُسْرَتِي الصَّغِيرَةُ، أُحِبُّ أُسْرَتِي كَثِيرًا.",
-                    pronunciationBn = "হাজিহি উসরাতিস সাগিরাতু, উহিব্বু উসরাতি কাসিরান।",
-                    meaningBn = "এটি আমার ছোট পরিবার, আমি আমার পরিবারকে অনেক ভালোবাসি।"
-                ),
-                ReadingSentence(
-                    targetText = "أَبِي مُعَلِّمٌ نَشِيطٌ وَأُمِّي طَبِيبَةٌ مَاهِرَةٌ.",
-                    pronunciationBn = "আবি মুআল্লিমুন নাশিতুন ওয়া উম্মি তাবিবাতুন মাহিরাতুন।",
-                    meaningBn = "আমার বাবা একজন পরিশ্রমী শিক্ষক এবং আমার মা একজন দক্ষ চিকিৎসক।"
-                ),
-                ReadingSentence(
-                    targetText = "نَسْكُنُ فِي بَيْتٍ جَمِيلٍ وَنَظِيفٍ قُرْبَ الْمَسْجِدِ.",
-                    pronunciationBn = "নাসকুনু ফি বাইতিন জামিলিন ওয়া নাজিফিন কুরবাল মাসজিদি।",
-                    meaningBn = "আমরা মসজিদের কাছে একটি সুন্দর ও পরিষ্কার বাড়িতে বাস করি।"
-                ),
-                ReadingSentence(
-                    targetText = "نَجْلِسُ مَعًا عَلَى الْمَائِدَةِ كُلَّ مَسَاءٍ.",
-                    pronunciationBn = "নাজলিসু মাআন আলাল মায়িদাতি কুল্লা মাসায়িন।",
-                    meaningBn = "আমরা প্রতিদিন সন্ধ্যায় একসাথে খাবারের টেবিলে বসি।"
-                )
-            )
-        ),
-        ReadingLesson(
-            id = "ar_read_3",
-            language = StudyLanguage.ARABIC,
-            titleBn = "পাঠ ৩: পড়াশোনা ও প্রতিদিনের জীবন",
-            titleTarget = "طَلَبُ الْعِلْمِ وَالْحَيَاةُ الْيَوْمِيَّةُ",
+            tierCode = "qasas",
+            tierTagBn = "স্তর ১: কাসাসুন নাবিয়্যিন",
+            titleBn = "পাঠ ১: ফায়েল (পেশ) ও মাফউল (যবর) চিনে এবারত পড়া",
+            titleTarget = "الفاعل والمفعول به في القراءة",
             difficulty = Difficulty.INTERMEDIATE,
             xpReward = 20,
+            discussPrompt = "আমি ফায়েল ও মাফউলের হরকত চিনে হরকত ছাড়া আরবি এবারত অনুশীলন করেছি। আমাকে ছোট বাক্যে প্রশ্ন করে ফায়েল ও মাফউল চর্চা করাও।",
+            focusSummaryBn = "যিনি কাজ করেন তিনি ফায়েল (রফা / পেশ ـُ), আর যার ওপর কাজ হয় তিনি মাফউল বিহি (নসব / যবর ـَ)।",
             sentences = listOf(
                 ReadingSentence(
-                    targetText = "أَسْتَيْقِظُ مُبَكِّرًا كُلَّ صَبَاحٍ لِأَدَاءِ الصَّلَاةِ.",
-                    pronunciationBn = "আস্তাইকিজু মুবাক্কিরান কুল্লা সাবাহিন লি-আদায়িস সালাতি।",
-                    meaningBn = "আমি নামাজ আদায়ের জন্য প্রতিদিন সকালে তাড়াতাড়ি ঘুম থেকে উঠি।"
+                    unvowelledText = "قرأ الطالب الكتاب المفيد في المكتبة.",
+                    targetText = "قَرَأَ الطَّالِبُ الْكِتَابَ الْمُفِيدَ فِي الْمَكْتَبَةِ.",
+                    pronunciationBn = "কারাআত-তালিবুল কিতাবাল মুফিদা ফিল-মাকতাবাতি।",
+                    meaningBn = "ছাত্রটি পাঠাগারে উপকারী বইটি পড়েছে।",
+                    structureTagBn = "নাহু: ফায়েল + মাফউল + জার-মাজরূর",
+                    nahwExplanationBn = "الطَّالِبُ — ফায়েল (কর্তা) হওয়ার কারণে শেষে পেশ (রফা ـُ)। الْكِتَابَ — মাফউল বিহি (কর্ম) হওয়ার কারণে যবর (নসব ـَ), এবং الْمُفِيدَ তার সিফাত হওয়ায় যবর। الْمَكْتَبَةِ — হরফে জার فِي এর পরে আসায় যের (জার ـِ)।"
                 ),
                 ReadingSentence(
-                    targetText = "أَقْرَأُ كِتَابًا مُفِيدًا لِمُدَّةِ سَاعَةٍ كُلَّ يَوْمٍ.",
-                    pronunciationBn = "আকরাউ কিতাবান মুফিদান লিমুদ্দাতি সাআতিন কুল্লা ইয়াওমিন।",
-                    meaningBn = "আমি প্রতিদিন এক ঘণ্টা একটি উপকারী বই পড়ি।"
+                    unvowelledText = "كتب المعلم الدرس الجديد على السبورة.",
+                    targetText = "كَتَبَ الْمُعَلِّمُ الدَّرْسَ الْجَدِيدَ عَلَى السَّبُّورَةِ.",
+                    pronunciationBn = "কাতাবাল মুআল্লিমুদ-দারসাল জাদিদা আলাস-সাব্বুরাতি।",
+                    meaningBn = "শিক্ষক বোর্ডের ওপর নতুন পাঠটি লিখেছেন।",
+                    structureTagBn = "নাহু: ফে'ল মাযী + ফায়েল + মাফউল",
+                    nahwExplanationBn = "الْمُعَلِّمُ — ফায়েল হওয়ার কারণে পেশ (ـُ)। الدَّرْسَ — মাফউল হওয়ার কারণে যবর (ـَ)। الْجَدِيدَ — মাফউলের সিফাত হওয়ায় যবর (ـَ)। السَّبُّورَةِ — হরফে জার عَلَى এর কারণে যের (ـِ)।"
                 ),
                 ReadingSentence(
-                    targetText = "طَلَبُ الْعِلْمِ يَفْتَحُ لِلْإِنْسَانِ أَبْوَابَ الْخَيْرِ.",
-                    pronunciationBn = "তালাবুল ইলমি ইয়াফতাহু লিল-ইনসানি আবওয়াবাল খাইরি।",
-                    meaningBn = "জ্ঞান অর্জন মানুষের জন্য কল্যাণের দরজা খুলে দেয়।"
+                    unvowelledText = "يشرح الأستاذ القاعدة للطلاب بوضوح.",
+                    targetText = "يَشْرَحُ الْأُسْتَاذُ الْقَاعِدَةَ لِلطُّلَّابِ بِوُضُوحٍ.",
+                    pronunciationBn = "ইয়াশরাহুল উস্তাজুল কা'ইদাতা লিত-তুল্লাবি বিউদূহিন।",
+                    meaningBn = "শিক্ষক ছাত্রদের সামনে নিয়মটি স্পষ্টভাবে ব্যাখ্যা করছেন।",
+                    structureTagBn = "সরফ ও নাহু: ফে'ল মুদারে + হরফে জার",
+                    nahwExplanationBn = "يَشْرَحُ — ফে'ল মুদারে মারফু (পেশ ـُ)। الْأُسْتَاذُ — ফায়েল তাই পেশ (ـُ)। الْقَاعِدَةَ — মাফউল তাই যবর (ـَ)। لِلطُّلَّابِ এবং بِوُضُوحٍ — যথাক্রমে ল্যাম (لِ) ও বা (بِ) হরফে জারের কারণে যের (ـِ)।"
                 ),
                 ReadingSentence(
-                    targetText = "مَنْ تَعَلَّمَ لُغَةً جَدِيدَةً، فَهَمَ ثَقَافَةً جَدِيدَةً.",
-                    pronunciationBn = "মান তাআল্লামা লুগাতান জাদিদাতান, ফাহিমা সাকাফাতান জাদিদাতান।",
-                    meaningBn = "যে ব্যক্তি একটি নতুন ভাষা শেখে, সে একটি নতুন সংস্কৃতিকে বোঝে।"
+                    unvowelledText = "يحفظ الولد القرآن الكريم كل صباح.",
+                    targetText = "يَحْفَظُ الْوَلَدُ الْقُرْآنَ الْكَرِيمَ كُلَّ صَبَاحٍ.",
+                    pronunciationBn = "ইয়াহফাজুল ওয়ালাদুল কুরআনাল কারিমা কুল্লা সাবাহিন।",
+                    meaningBn = "ছেলেটি প্রতিদিন সকালে পবিত্র কুরআন হিফজ করে।",
+                    structureTagBn = "নাহু: মাফউল ফিহি (যরফ) + মুদাফ ইলাইহি",
+                    nahwExplanationBn = "الْوَلَدُ — ফায়েল হওয়ায় পেশ (ـُ)। الْقُرْآنَ — মাফউল হওয়ায় যবর (ـَ)। كُلَّ — সময়ের যরফ/মাফউল ফিহি হওয়ায় যবর (ـَ), আর صَبَاحٍ তার মুদাফ ইলাইহি হওয়ায় দুই যের (ـٍ)।"
+                )
+            )
+        ),
+        ReadingLesson(
+            id = "ar_nahw_2",
+            language = StudyLanguage.ARABIC,
+            tierCode = "qasas",
+            tierTagBn = "স্তর ১: কাসাসুন নাবিয়্যিন",
+            titleBn = "পাঠ ২: হরফে জার, ইদাফাত ও জুমলা ইসমিয়্যাহ",
+            titleTarget = "حروف الجر والإضافة والجملة الاسمية",
+            difficulty = Difficulty.INTERMEDIATE,
+            xpReward = 20,
+            discussPrompt = "আমি হরফে জার, ইদাফাত ও জুমলা ইসমিয়্যাহ নিয়ে আরবি পাঠ পড়েছি। আমার সাথে দৈনন্দিন উদাহরণ দিয়ে আরবিতে কথা বলো।",
+            focusSummaryBn = "মুবতাদা ও খবর সাধারণত রফা (পেশ ـُ) হয়; আর মুদাফ ইলাইহি ও হরফে জারের পরের ইসম সবসময় জার (যের ـِ) হয়।",
+            sentences = listOf(
+                ReadingSentence(
+                    unvowelledText = "باب المسجد مفتوح قبل صلاة الفجر.",
+                    targetText = "بَابُ الْمَسْجِدِ مَفْتُوحٌ قَبْلَ صَلَاةِ الْفَجْرِ.",
+                    pronunciationBn = "বাবুল মাসজিদি মাফতূহুন কাবলা সালাতিল ফাজরি।",
+                    meaningBn = "ফজরের নামাজের আগে মসজিদের দরজা খোলা থাকে।",
+                    structureTagBn = "নাহু: মুবতাদা + মুদাফ ইলাইহি + খবর",
+                    nahwExplanationBn = "بَابُ — মুবতাদা (উদ্দেশ্য) ও মুদাফ, তাই এক পেশ (ـُ)। الْمَسْجِدِ — মুদাফ ইলাইহি তাই যের (ـِ)। مَفْتُوحٌ — খবর (বিধেয়) তাই দুই পেশ (ـٌ)। قَبْلَ — যরফ তাই যবর (ـَ)। صَلَاةِ ও الْفَجْرِ — পরপর মুদাফ ইলাইহি হওয়ায় যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "النجاح في الحياة نتيجة الصبر والعمل.",
+                    targetText = "النَّجَاحُ فِي الْحَيَاةِ نَتِيجَةُ الصَّبْرِ وَالْعَمَلِ.",
+                    pronunciationBn = "আন-নাজাহু ফিল হায়াতি নাতিজাতুস সাবরি ওয়াল আমালি।",
+                    meaningBn = "জীবনে সফলতা হলো ধৈর্য ও পরিশ্রমের ফলাফল।",
+                    structureTagBn = "নাহু: জুমলা ইসমিয়্যাহ ও আতফ",
+                    nahwExplanationBn = "النَّجَاحُ — মুবতাদা তাই পেশ (ـُ)। الْحَيَاةِ — فِي এর কারণে যের (ـِ)। نَتِيجَةُ — খবর তাই পেশ (ـُ)। الصَّبْرِ — মুদাফ ইলাইহি হওয়ায় যের (ـِ), আর وَالْعَمَلِ মাতুফ হওয়ায় সেটিতেও যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "طلب العلم فريضة على كل مسلم.",
+                    targetText = "طَلَبُ الْعِلْمِ فَرِيضَةٌ عَلَى كُلِّ مُسْلِمٍ.",
+                    pronunciationBn = "তালাবুল ইলমি ফারিদাতুন আলা কুল্লি মুসলিমিন।",
+                    meaningBn = "জ্ঞান অর্জন করা প্রত্যেক মুসলিমের ওপর ফরজ।",
+                    structureTagBn = "নাহু: মুবতাদা-খবর ও মুদাফ ইলাইহি",
+                    nahwExplanationBn = "طَلَبُ — মুবতাদা তাই পেশ (ـُ)। الْعِلْمِ — মুদাফ ইলাইহি তাই যের (ـِ)। فَرِيضَةٌ — খবর তাই দুই পেশ (ـٌ)। كُلِّ — عَلَى এর কারণে যের (ـِ), আর مُسْلِمٍ তার মুদাফ ইলাইহি তাই দুই যের (ـٍ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "صديقي يسكن في بيت قريب من الجامعة.",
+                    targetText = "صَدِيقِي يَسْكُنُ فِي بَيْتٍ قَرِيبٍ مِنَ الْجَامِعَةِ.",
+                    pronunciationBn = "সাদিকি ইয়াসকুনু ফি বাইতিন কারিবিন মিনাল জামিআতি।",
+                    meaningBn = "আমার বন্ধু বিশ্ববিদ্যালয়ের কাছাকাছি একটি বাড়িতে থাকে।",
+                    structureTagBn = "নাহু: মাওসুফ-সিফাত ও হরফে জার",
+                    nahwExplanationBn = "بَيْتٍ — হরফে জার فِي এর পরে আসায় তানভীনসহ যের (ـٍ)। قَرِيبٍ — ব্‌াইত শব্দের সিফাত হওয়ায় তাতেও তানভীনসহ যের (ـٍ)। الْجَامِعَةِ — مِنَ এর পরে আসায় যের (ـِ)।"
+                )
+            )
+        ),
+        ReadingLesson(
+            id = "ar_nahw_3",
+            language = StudyLanguage.ARABIC,
+            tierCode = "rawzatul",
+            tierTagBn = "স্তর ২: রওজাতুল আদব",
+            titleBn = "পাঠ ৩: ইন্না-আন্না ও কানা-আখওয়াতুহা",
+            titleTarget = "إِنَّ وَكَانَ فِي النَّصِّ",
+            difficulty = Difficulty.INTERMEDIATE,
+            xpReward = 25,
+            discussPrompt = "আমি إِنَّ ও كَانَ এর ব্যবহার নিয়ে আরবি পাঠ পড়েছি। আমাকে এই গঠন ব্যবহার করে আরবিতে উত্তর দিতে উৎসাহিত করো।",
+            focusSummaryBn = "إِنَّ / لِأَنَّ / لٰكِنَّ তার ইসমকে যবর (নসব ـَ) দেয়, আর كَانَ তার খবরকে যবর (নসব ـَ) দেয়।",
+            sentences = listOf(
+                ReadingSentence(
+                    unvowelledText = "إن الوقت أغلى من الذهب.",
+                    targetText = "إِنَّ الْوَقْتَ أَغْلَى مِنَ الذَّهَبِ.",
+                    pronunciationBn = "ইন্নাল ওয়াক্তা আগলা মিনাজ-জাহাবি।",
+                    meaningBn = "নিশ্চয়ই সময় সোনার চেয়েও বেশি মূল্যবান।",
+                    structureTagBn = "নাহু: ইন্নার আমল (নসব)",
+                    nahwExplanationBn = "إِنَّ — হরফে মুশাব্বাহা বিল-ফে'ল; এর ইসম الْوَقْتَ তাই যবর (নসব ـَ)। أَغْلَى — খবর (ইসম তাফযীল, শেষে আলিফ মাকসুরা থাকায় এরাব উহ্য)। الذَّهَبِ — مِنَ এর কারণে যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "أحب القراءة لأن العقل ينمو بالمعرفة.",
+                    targetText = "أُحِبُّ الْقِرَاءَةَ لِأَنَّ الْعَقْلَ يَنْمُو بِالْمَعْرِفَةِ.",
+                    pronunciationBn = "উহিব্বুল কিরাআতা লিআন্নাল আকলা ইয়ানমু বিল-মা'রিফাতি।",
+                    meaningBn = "আমি পড়তে ভালোবাসি কারণ জ্ঞানের মাধ্যমে বুদ্ধি বৃদ্ধি পায়।",
+                    structureTagBn = "নাহু ও কানেক্টর: لِأَنَّ (কারণ)",
+                    nahwExplanationBn = "الْقِرَاءَةَ — মাফউল তাই যবর (ـَ)। لِأَنَّ — কারণ বোঝাতে ব্যবহৃত হয় এবং এর ইসম الْعَقْلَ কে যবর (নসব ـَ) দিয়েছে। بِالْمَعْرِفَةِ — بِ হরফে জারের কারণে যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "كان الدرس طويلا لكن الفائدة عظيمة.",
+                    targetText = "كَانَ الدَّرْسُ طَوِيلًا لٰكِنَّ الْفَائِدَةَ عَظِيمَةٌ.",
+                    pronunciationBn = "কানাদ দারসু তাওয়িলান লাকিন্নাল ফায়িদাতা আজিমাতুন।",
+                    meaningBn = "পাঠটি দীর্ঘ ছিল কিন্তু এর উপকারিতা অনেক বড়।",
+                    structureTagBn = "নাহু ও কানেক্টর: كَانَ ও لٰكِنَّ",
+                    nahwExplanationBn = "الدَّرْسُ — كَانَ এর ইসম তাই পেশ (ـُ)। طَوِيلًا — كَانَ এর খবর তাই যবর (নসব ـً)। الْفَائِدَةَ — لٰكِنَّ এর ইসম হওয়ায় যবর (ـَ), এবং عَظِيمَةٌ তার খবর হওয়ায় পেশ (ـٌ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "أريد أن أتكلم العربية بطلاقة وثقة.",
+                    targetText = "أُرِيدُ أَنْ أَتَكَلَّمَ الْعَرَبِيَّةَ بِطَلَاقَةٍ وَثِقَةٍ.",
+                    pronunciationBn = "উরিদু আন আতাকাল্লামাল আরাবিয়্যাতা বিতালাকাতিন ওয়া সিকাতিন।",
+                    meaningBn = "আমি অনর্গল ও আত্মবিশ্বাসের সাথে আরবি বলতে চাই।",
+                    structureTagBn = "নাহু ও কানেক্টর: أَنْ নাসেবা",
+                    nahwExplanationBn = "أَنْ — ফে'ল মুদারেকে নসব (যবর) দেয়, তাই أَتَكَلَّمَ এর শেষে যবর (ـَ)। الْعَرَبِيَّةَ — মাফউল তাই যবর (ـَ)। بِطَلَاقَةٍ ও ثِقَةٍ — بِ এর কারণে যের (ـٍ)।"
+                )
+            )
+        ),
+        ReadingLesson(
+            id = "ar_nahw_4",
+            language = StudyLanguage.ARABIC,
+            tierCode = "modern",
+            tierTagBn = "স্তর ৩: আধুনিক গল্প ও সংবাদ",
+            titleBn = "পাঠ ৪: আধুনিক আরবি প্রবন্ধ ও এবারত চর্চা",
+            titleTarget = "قِرَاءَةُ النُّصُوصِ بِدُونِ تَشْكِيلٍ",
+            difficulty = Difficulty.ADVANCED,
+            xpReward = 25,
+            discussPrompt = "আমি আধুনিক আরবি প্রবন্ধ ও হরকত ছাড়া এবারত পড়া অনুশীলন করেছি। আমার সাথে আত্মবিশ্বাসের সাথে আরবি বলার কৌশল নিয়ে আলোচনা করো।",
+            focusSummaryBn = "হরকত ছাড়া বাস্তব আরবি বাক্যে ফায়েল, মাফউল, হরফে জার এবং যমানী কানেক্টর (عِنْدَمَا) একসাথে অনুশীলন করুন।",
+            sentences = listOf(
+                ReadingSentence(
+                    unvowelledText = "عندما يقرأ الإنسان كثيرا يزداد فهمه للحياة.",
+                    targetText = "عِنْدَمَا يَقْرَأُ الْإِنْسَانُ كَثِيرًا يَزْدَادُ فَهْمُهُ لِلْحَيَاةِ.",
+                    pronunciationBn = "ইনদামা ইয়াকরাউল ইনসানু কাসিরান ইয়াজদাদু ফাহমুহু লিল-হায়াতি।",
+                    meaningBn = "যখন মানুষ বেশি পড়ে, তখন জীবন সম্পর্কে তার বোধগম্যতা বাড়ে।",
+                    structureTagBn = "কানেক্টর: عِنْدَمَا (যখন)",
+                    nahwExplanationBn = "الْإِنْسَانُ — ফায়েল তাই পেশ (ـُ)। كَثِيرًا — মাফউল মুতলাকের বিশেষণ তাই যবর (ـً)। فَهْمُهُ — يَزْدَادُ এর ফায়েল তাই পেশ (ـُ)। لِلْحَيَاةِ — لِ হরফে জারের কারণে যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "لا تستسلم أبدا إذا أخطأت في الكلام.",
+                    targetText = "لَا تَسْتَسْلِمْ أَبَدًا إِذَا أَخْطَأْتَ فِي الْكَلَامِ.",
+                    pronunciationBn = "লা তাস্তাসলিম আবাদান ইজা আখতা'তা ফিল কালামি।",
+                    meaningBn = "কথা বলতে ভুল হলে কখনো হাল ছেড়ে দিও না।",
+                    structureTagBn = "সরফ ও নাহু: লা-এ নাহিয়্যাহ (জযম)",
+                    nahwExplanationBn = "لَا تَسْتَسْلِمْ — নিষেধসূচক لَا এর কারণে ফে'ল মুদারে জযম (সুকুন ـْ) হয়েছে। أَبَدًا — যরফে যমান হওয়ায় নসব (যবর ـً)। الْكَلَامِ — فِي এর কারণে যের (ـِ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "ممارسة اللغة يوميا تكسر الخوف وتبني الثقة.",
+                    targetText = "مُمَارَسَةُ اللُّغَةِ يَوْمِيًّا تَكْسِرُ الْخَوْفَ وَتَبْنِي الثِّقَةَ.",
+                    pronunciationBn = "মুমারাসাতুল লুগাতি ইয়াওমিয়্যান তাকসিরুল খাওফা ওয়া তাবনিস-সিকাতা।",
+                    meaningBn = "প্রতিদিন ভাষার চর্চা ভয় ভেঙে দেয় এবং আত্মবিশ্বাস গড়ে তোলে।",
+                    structureTagBn = "নাহু: মুবতাদা + জুমলা ফে'লিয়্যাহ খবর",
+                    nahwExplanationBn = "مُمَارَسَةُ — মুবতাদা ও মুদাফ তাই পেশ (ـُ)। اللُّغَةِ — মুদাফ ইলাইহি তাই যের (ـِ)। الْخَوْفَ ও الثِّقَةَ — দুটিই মাফউল বিহি হওয়ায় যবর (ـَ)।"
+                ),
+                ReadingSentence(
+                    unvowelledText = "سأحاول أن أكتب ملخصا بعد كل قراءة.",
+                    targetText = "سَأُحَاوِلُ أَنْ أَكْتُبَ مُلَخَّصًا بَعْدَ كُلِّ قِرَاءَةٍ.",
+                    pronunciationBn = "সা-উহাভিলু আন আকতুবা মুলাখখাসান বা'দা কুল্লি কিরাআতিন।",
+                    meaningBn = "আমি প্রতিটি পড়ার পর একটি সারাংশ লেখার চেষ্টা করব।",
+                    structureTagBn = "নাহু: ভবিষ্যৎ (سَ) + أَنْ নাসেবা",
+                    nahwExplanationBn = "سَأُحَاوِلُ — শুরুতে سَ যুক্ত হওয়ায় ভবিষ্যৎকাল (পেশ ـُ)। أَكْتُبَ — أَنْ এর কারণে যবর (ـَ)। مُلَخَّصًا — মাফউল হওয়ায় তানভীনসহ যবর (ـً)। قِرَاءَةٍ — মুদাফ ইলাইহি তাই দুই যের (ـٍ)।"
                 )
             )
         )
     )
 
-    val speakingScenarios: List<SpeakingScenario> = arabicDialoguesPart1 + arabicDialoguesPart2
+    val vocabBridgeItems: List<VocabBridgeItem> = listOf(
+        VocabBridgeItem(
+            id = "ar_br_1",
+            connectorTagBn = "কারণ বোঝাতে",
+            connectorArabic = "لِأَنَّ",
+            wordPartsBn = "أَتَعَلَّمُ (শিখি) + الْعَرَبِيَّةَ (আরবি) + لِأَنَّ (কারণ) + هِيَ (এটি) + مُهِمَّةٌ (গুরুত্বপূর্ণ)",
+            unvowelledSentence = "أتعلم العربية لأنها مهمة لفهم الكتب.",
+            vowelledSentence = "أَتَعَلَّمُ الْعَرَبِيَّةَ لِأَنَّهَا مُهِمَّةٌ لِفَهْمِ الْكُتُبِ.",
+            pronunciationBn = "আতাআল্লামুল আরাবিয়্যাতা লিআন্নাহা মুহিম্মাতুন লিফাহমিল কুতুবি।",
+            meaningBn = "আমি আরবি শিখি কারণ কিতাব বোঝার জন্য এটি গুরুত্বপূর্ণ।",
+            ruleNoteBn = "জানা শব্দগুলোর মাঝে لِأَنَّ বসিয়ে সহজেই নিজের মতামত ও কারণ বলুন। الْعَرَبِيَّةَ মাফউল তাই যবর (ـَ)।"
+        ),
+        VocabBridgeItem(
+            id = "ar_br_2",
+            connectorTagBn = "ইচ্ছা প্রকাশে",
+            connectorArabic = "أُرِيدُ أَنْ",
+            wordPartsBn = "أُرِيدُ أَنْ (আমি চাই) + أَتَحَدَّثَ (কথা বলতে) + مَعَ (সাথে) + النَّاسِ (মানুষ)",
+            unvowelledSentence = "أريد أن أتحدث مع الناس باللغة العربية.",
+            vowelledSentence = "أُرِيدُ أَنْ أَتَحَدَّثَ مَعَ النَّاسِ بِاللُّغَةِ الْعَرَبِيَّةِ.",
+            pronunciationBn = "উরিদু আন আতাহাদ্দাসা মাআন-নাসি বিল-লুগাতিল আরাবিয়্যাতি।",
+            meaningBn = "আমি আরবি ভাষায় মানুষের সাথে কথা বলতে চাই।",
+            ruleNoteBn = "أُرِيدُ أَنْ এর পর সবসময় ফে'ল মুদারে (বর্তমান ক্রিয়া) আসে এবং শেষে যবর (ـَ) হয়: أَتَحَدَّثَ।"
+        ),
+        VocabBridgeItem(
+            id = "ar_br_3",
+            connectorTagBn = "ভিন্নতা বোঝাতে",
+            connectorArabic = "لٰكِنْ / لٰكِنَّ",
+            wordPartsBn = "الْقِرَاءَةُ (পড়া) + سَهْلَةٌ (সহজ) + لٰكِنَّ (কিন্তু) + التَّحَدُّثَ (কথা বলা) + يَحْتَاجُ تَدْرِيبًا (চর্চা চায়)",
+            unvowelledSentence = "القراءة سهلة لكن التحدث يحتاج إلى تدريب.",
+            vowelledSentence = "الْقِرَاءَةُ سَهْلَةٌ لٰكِنَّ التَّحَدُّثَ يَحْتَاجُ إِلَى تَدْرِيبٍ.",
+            pronunciationBn = "আল-কিরাআতু সাহলাতুন লাকিন্নাত-তাহাদ্দুসা ইয়াহতাজু ইলা তাদরিবিন।",
+            meaningBn = "পড়া সহজ কিন্তু কথা বলার জন্য নিয়মিত চর্চা প্রয়োজন।",
+            ruleNoteBn = "একক বাক্যের বদলে لٰكِنَّ দিয়ে দুটি ভাবনা জোড়া দিলে কথা স্বাভাবিক ও পরিণত শোনায়। إِلَى এর পর تَدْرِيبٍ এ যের (ـٍ)।"
+        ),
+        VocabBridgeItem(
+            id = "ar_br_4",
+            connectorTagBn = "সময় বোঝাতে",
+            connectorArabic = "عِنْدَمَا",
+            wordPartsBn = "عِنْدَمَا (যখন) + أَسْمَعُ (শুনি) + كَلِمَةً (শব্দ) + أَكْتُبُهَا (লিখে রাখি) + فِي الدَّفْتَرِ (খাতায়)",
+            unvowelledSentence = "عندما أسمع كلمة جديدة أكتبها في الدفتر.",
+            vowelledSentence = "عِنْدَمَا أَسْمَعُ كَلِمَةً جَدِيدَةً أَكْتُبُهَا فِي الدَّفْتَرِ.",
+            pronunciationBn = "ইনদামা আসমাউ কালিমাতান জাদিদাতান আকতুবুহা ফিদ-দাফতারি।",
+            meaningBn = "যখন আমি নতুন একটি শব্দ শুনি, তখন তা খাতায় লিখে রাখি।",
+            ruleNoteBn = "عِنْدَمَا (যখন) দিয়ে যেকোনো দৈনন্দিন অভ্যাস বর্ণনা করুন। كَلِمَةً মাফউল তাই তানভীনসহ যবর (ـً)।"
+        ),
+        VocabBridgeItem(
+            id = "ar_br_5",
+            connectorTagBn = "হরফে জার দিয়ে",
+            connectorArabic = "مِنْ / إِلَى / فِي",
+            wordPartsBn = "أَذْهَبُ (যাই) + مِنَ الْبَيْتِ (বাড়ি থেকে) + إِلَى الْمَكْتَبَةِ (পাঠাগারে) + فِي الصَّبَاحِ (সকালে)",
+            unvowelledSentence = "أذهب من البيت إلى المكتبة في الصباح.",
+            vowelledSentence = "أَذْهَبُ مِنَ الْبَيْتِ إِلَى الْمَكْتَبَةِ فِي الصَّبَاحِ.",
+            pronunciationBn = "আজহাবু মিনাল বাইতি ইলাল মাকতাবাতি ফিস-সাবাহি।",
+            meaningBn = "আমি সকালে বাড়ি থেকে পাঠাগারে যাই।",
+            ruleNoteBn = "মনে রাখুন: مِنْ (থেকে), إِلَى (দিকে), فِي (মধ্যে) — এগুলোর পরের প্রতিটি ইসমের শেষে যের (ـِ) বসে।"
+        ),
+        VocabBridgeItem(
+            id = "ar_br_6",
+            connectorTagBn = "উদ্দেশ্য বোঝাতে",
+            connectorArabic = "لِـ / كَيْ",
+            wordPartsBn = "أَتَدَرَّبُ (অনুশীলন করি) + كُلَّ يَوْمٍ (প্রতিদিন) + كَيْ (যাতে) + أَفْهَمَ (বুঝতে পারি) + النُّصُوصَ (এবারত)",
+            unvowelledSentence = "أتدرب كل يوم كي أفهم النصوص بسرعة.",
+            vowelledSentence = "أَتَدَرَّبُ كُلَّ يَوْمٍ كَيْ أَفْهَمَ النُّصُوصَ بِسُرْعَةٍ.",
+            pronunciationBn = "আতাদাররাবু কুল্লা ইয়াওমিন কাই আফহামান-নুসুসা বিসুরআতিন।",
+            meaningBn = "আমি প্রতিদিন অনুশীলন করি যাতে দ্রুত এবারত বুঝতে পারি।",
+            ruleNoteBn = "কেন কোনো কাজ করছেন তা বলতে كَيْ (যাতে) ব্যবহার করুন; এর পরের ফে'ল মুদারেতে যবর (ـَ) হয়: أَفْهَمَ।"
+        )
+    )
+
+    val speakingScenarios: List<SpeakingScenario> = arabicExtraDialogues + arabicDialoguesPart1 + arabicDialoguesPart2
 
     val vocabulary: List<VocabWord> = listOf(
         VocabWord(
-            id = "ar_v1", language = StudyLanguage.ARABIC, categoryBn = "অভিবাদন",
-            targetWord = "مَرْحَبًا", pronunciationBn = "মারহাবান", meaningBn = "স্বাগতম / হ্যালো",
-            exampleTarget = "مَرْحَبًا بِكَ فِي بَيْتِنَا.", exampleBn = "আমাদের বাড়িতে আপনাকে স্বাগতম।"
+            id = "ar_v1", language = StudyLanguage.ARABIC, categoryBn = "কানেক্টর",
+            targetWord = "لِأَنَّ", pronunciationBn = "লি-আন্না", meaningBn = "কারণ / যেহেতু",
+            exampleTarget = "أُحِبُّ السَّفَرَ لِأَنَّهُ يُعَلِّمُنَا الْكَثِيرَ.", exampleBn = "আমি ভ্রমণ ভালোবাসি কারণ এটি আমাদের অনেক কিছু শেখায়।"
         ),
         VocabWord(
-            id = "ar_v2", language = StudyLanguage.ARABIC, categoryBn = "অভিবাদন",
-            targetWord = "شُكْرًا", pronunciationBn = "শুকরান", meaningBn = "ধন্যবাদ",
-            exampleTarget = "شُكْرًا عَلَى مُسَاعَدَتِكَ.", exampleBn = "আপনার সাহায্যের জন্য ধন্যবাদ।"
+            id = "ar_v2", language = StudyLanguage.ARABIC, categoryBn = "কানেক্টর",
+            targetWord = "لٰكِنْ / لٰكِنَّ", pronunciationBn = "লাকিন / লাকিন্না", meaningBn = "কিন্তু / তবে",
+            exampleTarget = "اَلْقَاعِدَةُ سَهْلَةٌ لٰكِنَّهَا تَحْتَاجُ تَطْبِيقًا.", exampleBn = "নিয়মটি সহজ কিন্তু এর প্রয়োগ দরকার।"
         ),
         VocabWord(
-            id = "ar_v3", language = StudyLanguage.ARABIC, categoryBn = "অভিবাদন",
-            targetWord = "عَفْوًا", pronunciationBn = "আফওয়ান", meaningBn = "ক্ষমা করবেন / স্বাগতম",
-            exampleTarget = "عَفْوًا، أَيْنَ الْمَكْتَبَةُ؟", exampleBn = "ক্ষমা করবেন, পাঠাগারটি কোথায়?"
+            id = "ar_v3", language = StudyLanguage.ARABIC, categoryBn = "কানেক্টর",
+            targetWord = "عِنْدَمَا", pronunciationBn = "ইনদামা", meaningBn = "যখন",
+            exampleTarget = "عِنْدَمَا أَقْرَأُ بِصَوْتٍ عَالٍ أَتَذَكَّرُ أَفْضَلَ.", exampleBn = "যখন আমি জোরে পড়ি, তখন ভালো মনে থাকে।"
         ),
         VocabWord(
-            id = "ar_v4", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন",
-            targetWord = "كِتَابٌ", pronunciationBn = "কিতাবুন", meaningBn = "বই",
-            exampleTarget = "هٰذَا كِتَابٌ جَدِيدٌ.", exampleBn = "এটি একটি নতুন বই।"
+            id = "ar_v4", language = StudyLanguage.ARABIC, categoryBn = "কানেক্টর",
+            targetWord = "أُرِيدُ أَنْ", pronunciationBn = "উরিদু আন", meaningBn = "আমি ... চাই",
+            exampleTarget = "أُرِيدُ أَنْ أَفْهَمَ الْكُتُبَ بِدُونِ تَشْكِيلٍ.", exampleBn = "আমি হরকত ছাড়াই কিতাব বুঝতে চাই।"
         ),
         VocabWord(
-            id = "ar_v5", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন",
-            targetWord = "قَلَمٌ", pronunciationBn = "কালামুন", meaningBn = "কলম",
-            exampleTarget = "أَكْتُبُ بِالْقَلَمِ الْأَزْرَقِ.", exampleBn = "আমি নীল কলম দিয়ে লিখি।"
+            id = "ar_v5", language = StudyLanguage.ARABIC, categoryBn = "নাহু-সরফ",
+            targetWord = "قَاعِدَةٌ", pronunciationBn = "কা'ইদাতুন", meaningBn = "ব্যাকরণের নিয়ম / সূত্র",
+            exampleTarget = "فَهِمْتُ قَاعِدَةَ الْفَاعِلِ وَالْمَفْعُولِ.", exampleBn = "আমি ফায়েল ও মাফউলের নিয়ম বুঝেছি।"
         ),
         VocabWord(
-            id = "ar_v6", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন",
-            targetWord = "مَدْرَسَةٌ", pronunciationBn = "মাদরাসাতুন", meaningBn = "বিদ্যালয়",
-            exampleTarget = "أَذْهَبُ إِلَى الْمَدْرَسَةِ صَبَاحًا.", exampleBn = "আমি সকালে বিদ্যালয়ে যাই।"
+            id = "ar_v6", language = StudyLanguage.ARABIC, categoryBn = "নাহু-সরফ",
+            targetWord = "مُمَارَسَةٌ", pronunciationBn = "মুমারাসাতুন", meaningBn = "নিয়মিত অনুশীলন / চর্চা",
+            exampleTarget = "اَلْمُمَارَسَةُ الْيَوْمِيَّةُ مِفْتَاحُ الطَّلَاقَةِ.", exampleBn = "প্রতিদিনের চর্চাই অনর্গল বলার চাবিকাঠি।"
         ),
         VocabWord(
-            id = "ar_v7", language = StudyLanguage.ARABIC, categoryBn = "পরিবার",
-            targetWord = "أُمٌّ", pronunciationBn = "উম্মুন", meaningBn = "মা",
-            exampleTarget = "أُحِبُّ أُمِّي كَثِيرًا.", exampleBn = "আমি আমার মাকে অনেক ভালোবাসি।"
+            id = "ar_v7", language = StudyLanguage.ARABIC, categoryBn = "নাহু-সরফ",
+            targetWord = "طَلَاقَةٌ", pronunciationBn = "তালাকাতুন", meaningBn = "অনর্গলতা / সাবলীলতা",
+            exampleTarget = "يَتَحَدَّثُ بِطَلَاقَةٍ وَثِقَةٍ.", exampleBn = "তিনি অনর্গল ও আত্মবিশ্বাসের সাথে কথা বলেন।"
         ),
         VocabWord(
-            id = "ar_v8", language = StudyLanguage.ARABIC, categoryBn = "পরিবার",
-            targetWord = "أَبٌ", pronunciationBn = "আবুন", meaningBn = "বাবা",
-            exampleTarget = "أَبِي رَجُلٌ كَرِيمٌ.", exampleBn = "আমার বাবা একজন উদার মানুষ।"
+            id = "ar_v8", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন ক্রিয়া",
+            targetWord = "يَسْتَطِيعُ", pronunciationBn = "ইয়াস্তাতিউ", meaningBn = "সক্ষম হওয়া / পারা",
+            exampleTarget = "يَسْتَطِيعُ الطَّالِبُ أَنْ يَقْرَأَ النَّصَّ.", exampleBn = "ছাত্রটি এবারতটি পড়তে পারে।"
         ),
         VocabWord(
-            id = "ar_v9", language = StudyLanguage.ARABIC, categoryBn = "পরিবার",
-            targetWord = "صَدِيقٌ", pronunciationBn = "সাদিকুন", meaningBn = "বন্ধু",
-            exampleTarget = "هُوَ صَدِيقِي الْمُخْلِصُ.", exampleBn = "তিনি আমার বিশ্বস্ত বন্ধু।"
+            id = "ar_v9", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন ক্রিয়া",
+            targetWord = "يَحْتَاجُ إِلَى", pronunciationBn = "ইয়াহতাজু ইলা", meaningBn = "প্রয়োজন হওয়া",
+            exampleTarget = "أَحْتَاجُ إِلَى مِثَالٍ آخَرَ.", exampleBn = "আমার আরেকটি উদাহরণ প্রয়োজন।"
         ),
         VocabWord(
-            id = "ar_v10", language = StudyLanguage.ARABIC, categoryBn = "খাবার",
-            targetWord = "مَاءٌ", pronunciationBn = "মাউন", meaningBn = "পানি",
-            exampleTarget = "أَشْرَبُ مَاءً نَقِيًّا.", exampleBn = "আমি বিশুদ্ধ পানি পান করি।"
+            id = "ar_v10", language = StudyLanguage.ARABIC, categoryBn = "দৈনন্দিন ক্রিয়া",
+            targetWord = "يُحَاوِلُ", pronunciationBn = "ইউহাভিলু", meaningBn = "চেষ্টা করা",
+            exampleTarget = "أُحَاوِلُ أَنْ أَتَكَلَّمَ دُونَ تَرَدُّدٍ.", exampleBn = "আমি দ্বিধা ছাড়াই কথা বলার চেষ্টা করছি।"
         ),
         VocabWord(
-            id = "ar_v11", language = StudyLanguage.ARABIC, categoryBn = "খাবার",
-            targetWord = "خُبْزٌ", pronunciationBn = "খুবজুন", meaningBn = "রুটি",
-            exampleTarget = "اَلْخُبْزُ طَازَجٌ وَلَذِيذٌ.", exampleBn = "রুটিটি তাজা এবং সুস্বাদু।"
+            id = "ar_v11", language = StudyLanguage.ARABIC, categoryBn = "ভাবনা ও মতামত",
+            targetWord = "نَتِيجَةٌ", pronunciationBn = "নাতিজাতুন", meaningBn = "ফলাফল",
+            exampleTarget = "اَلنَّجَاحُ نَتِيجَةُ الصَّبْرِ.", exampleBn = "সফলতা হলো ধৈর্যের ফলাফল।"
         ),
         VocabWord(
-            id = "ar_v12", language = StudyLanguage.ARABIC, categoryBn = "খাবার",
-            targetWord = "تَمْرٌ", pronunciationBn = "তামরুন", meaningBn = "খেজুর",
-            exampleTarget = "آكُلُ التَّمْرَ فِي الصَّبَاحِ.", exampleBn = "আমি সকালে খেজুর খাই।"
+            id = "ar_v12", language = StudyLanguage.ARABIC, categoryBn = "ভাবনা ও মতামত",
+            targetWord = "بِسَبَبِ", pronunciationBn = "বিসাবাবি", meaningBn = "... এর কারণে",
+            exampleTarget = "تَأَخَّرْتُ بِسَبَبِ الزِّحَامِ.", exampleBn = "যানজটের কারণে আমার দেরি হয়েছে।"
         )
     )
 }

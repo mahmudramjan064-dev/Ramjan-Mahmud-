@@ -93,8 +93,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.AiPartnerGender
+import com.example.data.EnglishFemaleAttireStyle
 import com.example.data.FemaleAttireStyle
+import com.example.data.MaleAttireStyle
 import com.example.data.PartnerActivity
+import com.example.data.StudyLanguage
 import com.example.ui.components.BengaliText
 import com.example.ui.theme.SuccessGreen
 import kotlinx.coroutines.Dispatchers
@@ -106,8 +109,11 @@ import kotlin.math.sin
 
 @Composable
 internal fun AiPartnerVideoCard(
+    language: StudyLanguage,
     partnerGender: AiPartnerGender,
+    maleAttireStyle: MaleAttireStyle,
     femaleAttireStyle: FemaleAttireStyle,
+    englishFemaleAttireStyle: EnglishFemaleAttireStyle,
     partnerActivity: PartnerActivity,
     customAvatarPath: String?,
     isSpeaking: Boolean,
@@ -115,7 +121,9 @@ internal fun AiPartnerVideoCard(
     isLiveCall: Boolean,
     compactMode: Boolean,
     onSelectPartner: (AiPartnerGender) -> Unit,
+    onSelectMaleAttire: (MaleAttireStyle) -> Unit,
     onSelectFemaleAttire: (FemaleAttireStyle) -> Unit,
+    onSelectEnglishFemaleAttire: (EnglishFemaleAttireStyle) -> Unit,
     onSelectActivity: (PartnerActivity) -> Unit,
     onUploadPhoto: (Uri) -> Unit,
     onResetPhoto: () -> Unit,
@@ -150,10 +158,22 @@ internal fun AiPartnerVideoCard(
     }
 
     val defaultPortraitRes = when (partnerGender) {
-        AiPartnerGender.MALE -> R.drawable.img_partner_male_scholar_1797816686557
-        AiPartnerGender.FEMALE -> when (femaleAttireStyle) {
-            FemaleAttireStyle.ISLAMIC -> R.drawable.img_partner_female_hijab_1797816685639
-            FemaleAttireStyle.TRADITIONAL -> R.drawable.img_partner_female_traditional_1797816686103
+        AiPartnerGender.MALE -> when (maleAttireStyle) {
+            MaleAttireStyle.SMART_CASUAL -> R.drawable.img_male_smart_casual_1797843682616
+            MaleAttireStyle.MODERN_PANJABI -> R.drawable.img_male_modern_panjabi_1797843683498
+            MaleAttireStyle.EXECUTIVE_FORMAL -> R.drawable.img_male_exec_formal_1797843685511
+        }
+        AiPartnerGender.FEMALE -> if (language == StudyLanguage.ARABIC) {
+            when (femaleAttireStyle) {
+                FemaleAttireStyle.ISLAMIC -> R.drawable.img_saudi_modern_abaya_1797843943516
+                FemaleAttireStyle.TRADITIONAL -> R.drawable.img_saudi_gulf_jalabiya_1797843945273
+            }
+        } else {
+            when (englishFemaleAttireStyle) {
+                EnglishFemaleAttireStyle.MAXI_DRESS -> R.drawable.img_us_modest_maxi_1797843944664
+                EnglishFemaleAttireStyle.BLAZER -> R.drawable.img_us_blazer_outfit_1797843945004
+                EnglishFemaleAttireStyle.CARDIGAN_SKIRT -> R.drawable.img_us_cardigan_skirt_1797843944525
+            }
         }
     }
 
@@ -505,7 +525,7 @@ internal fun AiPartnerVideoCard(
                         if (customBitmap != null) {
                             Image(
                                 bitmap = customBitmap!!,
-                                contentDescription = "${partnerGender.partnerNameBn} কাস্টম ছবি",
+                                contentDescription = "${partnerGender.partnerDisplayNameBn(language)} কাস্টম ছবি",
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -517,7 +537,7 @@ internal fun AiPartnerVideoCard(
                             ) { resId ->
                                 Image(
                                     painter = painterResource(id = resId),
-                                    contentDescription = partnerGender.partnerNameBn,
+                                    contentDescription = partnerGender.partnerDisplayNameBn(language),
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
@@ -560,7 +580,7 @@ internal fun AiPartnerVideoCard(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         BengaliText(
-                            text = partnerGender.partnerNameBn,
+                            text = partnerGender.partnerDisplayNameBn(language),
                             fontSize = if (compactMode) 13.5.sp else 15.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -699,7 +719,7 @@ internal fun AiPartnerVideoCard(
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
                                     BengaliText(
-                                        text = gender.labelBn,
+                                        text = gender.partnerShortLabelBn(language),
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = if (selected) MaterialTheme.colorScheme.onPrimary
@@ -724,63 +744,175 @@ internal fun AiPartnerVideoCard(
                             modifier = Modifier.size(15.dp)
                         )
                         BengaliText(
-                            text = "${partnerGender.roleLabelBn} • ${if (partnerGender.isFemaleVoice) "নারী কণ্ঠ" else "পুরুষ কণ্ঠ"}",
+                            text = "${partnerGender.partnerRoleLabelBn(language)} • ${if (partnerGender.isFemaleVoice) "নারী কণ্ঠ" else "পুরুষ কণ্ঠ"}",
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
 
-                    // Female Modest Attire Switcher
-                    AnimatedVisibility(visible = partnerGender == AiPartnerGender.FEMALE) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Checkroom,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.secondary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            BengaliText(
-                                text = "পোশাক:",
-                                fontSize = 11.5.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            FemaleAttireStyle.entries.forEach { style ->
-                                val selected = style == femaleAttireStyle
-                                Surface(
-                                    shape = RoundedCornerShape(50.dp),
-                                    color = if (selected) MaterialTheme.colorScheme.secondaryContainer
-                                    else MaterialTheme.colorScheme.surfaceContainerLow,
-                                    border = BorderStroke(
-                                        1.dp,
-                                        if (selected) MaterialTheme.colorScheme.secondary
-                                        else MaterialTheme.colorScheme.outlineVariant
-                                    ),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .minimumInteractiveComponentSize()
-                                        .heightIn(min = 40.dp)
-                                        .clip(RoundedCornerShape(50.dp))
-                                        .clickable { onSelectFemaleAttire(style) }
-                                        .testTag("attire_style_${style.code}")
-                                ) {
-                                    Box(
-                                        contentAlignment = Alignment.Center,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                    // Male Modern Outfit Switcher
+                    AnimatedVisibility(visible = partnerGender == AiPartnerGender.MALE) {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Checkroom,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                BengaliText(
+                                    text = "আউটফিট স্টাইল:",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                MaleAttireStyle.entries.forEach { style ->
+                                    val selected = style == maleAttireStyle
+                                    Surface(
+                                        shape = RoundedCornerShape(50.dp),
+                                        color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                        else MaterialTheme.colorScheme.surfaceContainerLow,
+                                        border = BorderStroke(
+                                            1.dp,
+                                            if (selected) MaterialTheme.colorScheme.secondary
+                                            else MaterialTheme.colorScheme.outlineVariant
+                                        ),
+                                        modifier = Modifier
+                                            .minimumInteractiveComponentSize()
+                                            .heightIn(min = 40.dp)
+                                            .clip(RoundedCornerShape(50.dp))
+                                            .clickable { onSelectMaleAttire(style) }
+                                            .testTag("male_attire_style_${style.code}")
                                     ) {
-                                        BengaliText(
-                                            text = style.labelBn,
-                                            fontSize = 11.5.sp,
-                                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
-                                            else MaterialTheme.colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
+                                        Box(
+                                            contentAlignment = Alignment.Center,
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                        ) {
+                                            BengaliText(
+                                                text = style.labelBn,
+                                                fontSize = 11.5.sp,
+                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                maxLines = 1
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Female Modest Attire Switcher (Arabic: Saudi/Gulf | English: American Modest)
+                    AnimatedVisibility(visible = partnerGender == AiPartnerGender.FEMALE) {
+                        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Checkroom,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                BengaliText(
+                                    text = if (language == StudyLanguage.ARABIC) "সৌদি / গালফ পোশাক:" else "আমেরিকান শালীন পোশাক:",
+                                    fontSize = 11.5.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            if (language == StudyLanguage.ARABIC) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    FemaleAttireStyle.entries.forEach { style ->
+                                        val selected = style == femaleAttireStyle
+                                        Surface(
+                                            shape = RoundedCornerShape(50.dp),
+                                            color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                            else MaterialTheme.colorScheme.surfaceContainerLow,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (selected) MaterialTheme.colorScheme.secondary
+                                                else MaterialTheme.colorScheme.outlineVariant
+                                            ),
+                                            modifier = Modifier
+                                                .weight(1f)
+                                                .minimumInteractiveComponentSize()
+                                                .heightIn(min = 40.dp)
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .clickable { onSelectFemaleAttire(style) }
+                                                .testTag("attire_style_${style.code}")
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                            ) {
+                                                BengaliText(
+                                                    text = style.labelBn,
+                                                    fontSize = 11.5.sp,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    EnglishFemaleAttireStyle.entries.forEach { style ->
+                                        val selected = style == englishFemaleAttireStyle
+                                        Surface(
+                                            shape = RoundedCornerShape(50.dp),
+                                            color = if (selected) MaterialTheme.colorScheme.secondaryContainer
+                                            else MaterialTheme.colorScheme.surfaceContainerLow,
+                                            border = BorderStroke(
+                                                1.dp,
+                                                if (selected) MaterialTheme.colorScheme.secondary
+                                                else MaterialTheme.colorScheme.outlineVariant
+                                            ),
+                                            modifier = Modifier
+                                                .minimumInteractiveComponentSize()
+                                                .heightIn(min = 40.dp)
+                                                .clip(RoundedCornerShape(50.dp))
+                                                .clickable { onSelectEnglishFemaleAttire(style) }
+                                                .testTag("english_attire_style_${style.code}")
+                                        ) {
+                                            Box(
+                                                contentAlignment = Alignment.Center,
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp)
+                                            ) {
+                                                BengaliText(
+                                                    text = style.labelBn,
+                                                    fontSize = 11.5.sp,
+                                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                    color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer
+                                                    else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    maxLines = 1
+                                                )
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -903,9 +1035,13 @@ internal fun AiPartnerVideoCard(
                             tint = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(15.dp)
                         )
+                        val activeAttireLabel = when {
+                            partnerGender == AiPartnerGender.MALE -> maleAttireStyle.labelBn
+                            language == StudyLanguage.ARABIC -> femaleAttireStyle.labelBn
+                            else -> englishFemaleAttireStyle.labelBn
+                        }
                         BengaliText(
-                            text = "${partnerGender.partnerNameBn} • ${partnerActivity.labelBn}" +
-                                if (partnerGender == AiPartnerGender.FEMALE) " • ${femaleAttireStyle.labelBn}" else "",
+                            text = "${partnerGender.partnerDisplayNameBn(language)} • ${partnerActivity.labelBn} • $activeAttireLabel",
                             fontSize = 11.5.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

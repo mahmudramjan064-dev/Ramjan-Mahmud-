@@ -49,9 +49,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AiPartnerGender
+import com.example.data.EnglishFemaleAttireStyle
 import com.example.data.FemaleAttireStyle
 import com.example.data.LiveChatScenario
 import com.example.data.LiveChatScenarios
+import com.example.data.MaleAttireStyle
 import com.example.data.PartnerActivity
 import com.example.data.StudyLanguage
 import com.example.ui.components.BengaliText
@@ -62,14 +64,18 @@ internal fun AiChatLobby(
     studentName: String,
     language: StudyLanguage,
     partnerGender: AiPartnerGender,
+    maleAttireStyle: MaleAttireStyle,
     femaleAttireStyle: FemaleAttireStyle,
+    englishFemaleAttireStyle: EnglishFemaleAttireStyle,
     partnerActivity: PartnerActivity,
     customAvatarPath: String?,
     isSpeaking: Boolean,
     micNotice: String? = null,
     onDismissMicNotice: () -> Unit = {},
     onSelectPartner: (AiPartnerGender) -> Unit,
+    onSelectMaleAttire: (MaleAttireStyle) -> Unit,
     onSelectFemaleAttire: (FemaleAttireStyle) -> Unit,
+    onSelectEnglishFemaleAttire: (EnglishFemaleAttireStyle) -> Unit,
     onSelectActivity: (PartnerActivity) -> Unit,
     onUploadPhoto: (Uri) -> Unit,
     onResetPhoto: () -> Unit,
@@ -144,8 +150,11 @@ internal fun AiChatLobby(
         // Interactive AI Video Call / Animated Partner View
         item {
             AiPartnerVideoCard(
+                language = language,
                 partnerGender = partnerGender,
+                maleAttireStyle = maleAttireStyle,
                 femaleAttireStyle = femaleAttireStyle,
+                englishFemaleAttireStyle = englishFemaleAttireStyle,
                 partnerActivity = partnerActivity,
                 customAvatarPath = customAvatarPath,
                 isSpeaking = isSpeaking,
@@ -153,7 +162,9 @@ internal fun AiChatLobby(
                 isLiveCall = false,
                 compactMode = false,
                 onSelectPartner = onSelectPartner,
+                onSelectMaleAttire = onSelectMaleAttire,
                 onSelectFemaleAttire = onSelectFemaleAttire,
+                onSelectEnglishFemaleAttire = onSelectEnglishFemaleAttire,
                 onSelectActivity = onSelectActivity,
                 onUploadPhoto = onUploadPhoto,
                 onResetPhoto = onResetPhoto,
@@ -176,7 +187,7 @@ internal fun AiChatLobby(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     BengaliText(
-                        text = "$studentName, সরাসরি ফোনের মতো ${partnerGender.partnerNameBn}-এর সাথে ${language.bengaliLabel} ভাষায় কথা বলুন (${if (partnerGender.isFemaleVoice) "নারী কণ্ঠে" else "পুরুষ কণ্ঠে"})।",
+                        text = "$studentName, সরাসরি ফোনের মতো ${partnerGender.partnerDisplayNameBn(language)}-এর সাথে ${language.bengaliLabel} ভাষায় কথা বলুন (${if (partnerGender.isFemaleVoice) "নারী কণ্ঠে" else "পুরুষ কণ্ঠে"})।",
                         fontSize = 12.sp,
                         lineHeight = 18.sp,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.9f)

@@ -48,6 +48,9 @@ import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material.icons.rounded.Videocam
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
@@ -94,6 +97,7 @@ import com.example.data.StudyLanguage
 import com.example.data.TEACHER_NAME_BN
 import com.example.data.evaluateSpeechWords
 import com.example.data.speechRecognitionErrorMessageBn
+import com.example.data.stripArabicHarakat
 import com.example.ui.components.BengaliText
 import com.example.ui.components.StatusBadge
 import com.example.ui.components.TargetLanguageText
@@ -123,6 +127,7 @@ fun SpeakingScreen(
     onModeChange: (ConversationMode) -> Unit,
     onMarkPracticed: (lineId: String, accuracyPercent: Int?) -> Unit,
     onCompleteDialogue: (scenarioId: String, titleBn: String) -> Unit,
+    onOpenAiChat: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val activeScenario = scenarios.firstOrNull { it.id == openedScenarioId }
@@ -170,6 +175,67 @@ fun SpeakingScreen(
                 completedDialogues = completedDialoguesCount,
                 totalDialogues = scenarios.size
             )
+        }
+
+        // Seamless bridge to unscripted AI Video/Audio Partner Fluency Practice
+        if (onOpenAiChat != null) {
+            item {
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f)),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onOpenAiChat)
+                        .testTag("jump_to_ai_fluency_card")
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Videocam,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSecondary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Column(modifier = Modifier.weight(1f)) {
+                            BengaliText(
+                                text = "জড়তা কাটাতে AI পার্টনারের সাথে কথা বলুন",
+                                fontSize = 13.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
+                            BengaliText(
+                                text = if (language == StudyLanguage.ARABIC) {
+                                    "আহমাদ / নূরার সাথে পূর্ণ আরবি বাক্যে ভিডিও ও অডিও কল চর্চা"
+                                } else {
+                                    "আহমাদ / ক্লোইয়ের সাথে বাস্তব ইংরেজিতে লাইভ ভয়েস ও ভিডিও কল"
+                                },
+                                fontSize = 11.5.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                            contentDescription = "AI চ্যাটে যান",
+                            tint = MaterialTheme.colorScheme.secondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
         }
 
         // 8 Category Filter Chips
@@ -501,6 +567,7 @@ private fun InteractiveConversationPlayer(
     val listState = rememberLazyListState()
 
     var slowSpeed by remember { mutableStateOf(false) }
+    var hideArabicHarakat by remember(scenario.id) { mutableStateOf(false) }
     var isSessionActive by remember { mutableStateOf(false) }
     var activeLineIndex by remember { mutableIntStateOf(-1) }
     var listeningLineId by remember { mutableStateOf<String?>(null) }
@@ -816,6 +883,30 @@ private fun InteractiveConversationPlayer(
                             color = MaterialTheme.colorScheme.primary
                         )
                     }
+                    if (language == StudyLanguage.ARABIC) {
+                        FilterChip(
+                            selected = hideArabicHarakat,
+                            onClick = { hideArabicHarakat = !hideArabicHarakat },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = if (hideArabicHarakat) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(15.dp)
+                                )
+                            },
+                            label = {
+                                BengaliText(
+                                    text = if (hideArabicHarakat) "হরকত দিন" else "হরকত ছাড়া",
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                            },
+                            modifier = Modifier
+                                .heightIn(min = 48.dp)
+                                .testTag("conv_toggle_harakat")
+                        )
+                    }
                 }
 
                 ConversationModeTabs(
@@ -912,6 +1003,7 @@ private fun InteractiveConversationPlayer(
                     line = line,
                     displaySpeakerName = displaySpeaker,
                     language = language,
+                    hideArabicHarakat = hideArabicHarakat && language == StudyLanguage.ARABIC,
                     isActive = isActiveLine,
                     isSpeakingTts = speakingId == line.id,
                     isListeningMic = listeningLineId == line.id,
@@ -996,6 +1088,7 @@ private fun DialogueLineCard(
     line: DialogueLine,
     displaySpeakerName: String,
     language: StudyLanguage,
+    hideArabicHarakat: Boolean = false,
     isActive: Boolean,
     isSpeakingTts: Boolean,
     isListeningMic: Boolean,
@@ -1079,7 +1172,7 @@ private fun DialogueLineCard(
             }
 
             TargetLanguageText(
-                text = line.targetText,
+                text = if (hideArabicHarakat) stripArabicHarakat(line.targetText) else line.targetText,
                 language = language,
                 arabicFontSize = 30.sp,
                 arabicLineHeight = 58.sp,
